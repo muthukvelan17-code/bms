@@ -174,5 +174,11 @@ def update_movie(movie: Movie, payload: dict) -> Movie:
     if "is_monitoring" in payload:
         movie.is_monitoring = bool(payload.get("is_monitoring"))
 
+    if payload.get("seed_baseline") and movie.current_status == STATUS_OPEN:
+        movie.last_notified_status = STATUS_OPEN
+        movie.last_notified_signature = build_availability_signature(
+            STATUS_OPEN, movie.get_detected_dates()
+        )
+
     db.session.commit()
     return movie
