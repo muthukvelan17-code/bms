@@ -106,10 +106,10 @@ export default function MovieTable({
                     )}
                   </td>
 
-                  <td className="px-4 py-4 max-w-[220px]">
+                  <td className="px-4 py-4 max-w-[260px]">
                     {movie.detected_dates?.length ? (
                       <div className="flex flex-wrap gap-1">
-                        {movie.detected_dates.slice(0, 3).map((d) => (
+                        {movie.detected_dates.map((d) => (
                           <span
                             key={d}
                             className="px-2 py-0.5 rounded-md text-xs bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"

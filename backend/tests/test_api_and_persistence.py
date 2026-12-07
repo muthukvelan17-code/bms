@@ -96,7 +96,8 @@ def test_inspect_url_and_auto_populate_movie_from_url_only(client):
     created_movie = auto_create.get_json()["movie"]
     assert created_movie["movie_name"]
     assert created_movie["city"] == "Chennai"
-    assert created_movie["watch_after_date"] == "2026-12-08"
+    assert created_movie["watch_after_date"] == ""
+    assert created_movie["last_notified_status"] == "BOOKING_OPEN"
     assert created_movie["current_status"] == "BOOKING_OPEN"
 
 

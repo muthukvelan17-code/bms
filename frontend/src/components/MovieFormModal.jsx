@@ -94,8 +94,6 @@ export default function MovieFormModal({
         movie_name: meta.movie_name || prev.movie_name,
         city: meta.city || prev.city,
         theatre: meta.theatre || prev.theatre,
-        watch_after_date:
-          prev.watch_after_date || meta.suggested_watch_after_date || "",
       }));
     } catch (err) {
       setPreview(null);

@@ -5,6 +5,8 @@ from flask import current_app
 from sqlalchemy import or_
 from database.db import db
 from models import Movie
+from monitoring.detector import STATUS_OPEN
+from notifications.dispatcher import build_availability_signature
 from .url_metadata import extract_url_metadata
 from .url_validator import URLValidationError, validate_booking_url
 
@@ -85,6 +87,8 @@ def create_movie(payload: dict) -> Movie:
 
     watch_only_future = bool(payload.get("watch_only_future_dates", False))
     watch_after_date = _validate_watch_after_date(payload.get("watch_after_date"))
+    baseline_dates: list[str] = []
+    baseline_open = False
 
     # Auto-populate missing fields from URL + live page metadata
     if not movie_name or not city or (watch_only_future and not watch_after_date):
@@ -95,8 +99,9 @@ def create_movie(payload: dict) -> Movie:
             city = extracted.city
         if theatre is None and extracted.theatre:
             theatre = extracted.theatre
-        if watch_only_future and not watch_after_date and extracted.suggested_watch_after_date:
-            watch_after_date = extracted.suggested_watch_after_date
+        if watch_only_future and not watch_after_date and extracted.current_status == STATUS_OPEN:
+            baseline_open = True
+            baseline_dates = extracted.detected_dates
 
     if not movie_name:
         raise MovieValidationError("Movie name could not be determined.")
@@ -115,6 +120,11 @@ def create_movie(payload: dict) -> Movie:
         is_monitoring=bool(payload.get("is_monitoring", True)),
         current_status="UNKNOWN",
     )
+    if baseline_open:
+        movie.last_notified_status = STATUS_OPEN
+        movie.last_notified_signature = build_availability_signature(
+            STATUS_OPEN, baseline_dates
+        )
     db.session.add(movie)
     db.session.commit()
     return movie
