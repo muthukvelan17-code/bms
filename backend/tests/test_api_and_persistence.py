@@ -1,0 +1,123 @@
+"""Tests for Flask API routes, SQLite persistence, and restart recovery."""
+
+from pathlib import Path
+import tempfile
+from app import create_app
+from config import Config
+from database import db
+from monitoring.scheduler import get_scheduler_status, init_scheduler, shutdown_scheduler
+
+
+def test_movie_crud_pause_resume_and_history_api(client):
+    # Invalid URL rejected
+    bad_resp = client.post(
+        "/api/movies",
+        json={
+            "movie_name": "Bad Movie",
+            "booking_url": "https://notbookmyshow.com/movie/1",
+            "city": "Mumbai",
+        },
+    )
+    assert bad_resp.status_code == 400
+
+    # Valid mock movie created and checked immediately
+    create_resp = client.post(
+        "/api/movies",
+        json={
+            "movie_name": "Leo",
+            "booking_url": "mock://closed",
+            "city": "Chennai",
+            "theatre": "AGS Cinemas",
+            "notification_preference": "telegram",
+            "check_immediately": True,
+        },
+    )
+    assert create_resp.status_code == 201
+    movie = create_resp.get_json()["movie"]
+    movie_id = movie["id"]
+    assert movie["current_status"] == "BOOKING_CLOSED"
+
+    # Pause and Resume
+    pause_resp = client.post(f"/api/movies/{movie_id}/pause")
+    assert pause_resp.status_code == 200
+    assert pause_resp.get_json()["movie"]["is_monitoring"] is False
+
+    resume_resp = client.post(f"/api/movies/{movie_id}/resume")
+    assert resume_resp.status_code == 200
+    assert resume_resp.get_json()["movie"]["is_monitoring"] is True
+
+    # Edit movie
+    edit_resp = client.put(
+        f"/api/movies/{movie_id}",
+        json={"theatre": "PVR Palazzo"},
+    )
+    assert edit_resp.status_code == 200
+    assert edit_resp.get_json()["movie"]["theatre"] == "PVR Palazzo"
+
+    # Dashboard summary reflects counts
+    dash_resp = client.get("/api/dashboard")
+    assert dash_resp.status_code == 200
+    dash = dash_resp.get_json()
+    assert dash["total_movies"] == 1
+    assert dash["closed_bookings"] == 1
+
+    # History endpoint has check entry
+    hist_resp = client.get(f"/api/history?movie_id={movie_id}")
+    assert hist_resp.status_code == 200
+    assert len(hist_resp.get_json()["history"]) == 1
+
+    # Delete movie
+    del_resp = client.delete(f"/api/movies/{movie_id}")
+    assert del_resp.status_code == 200
+    assert client.get("/api/movies").get_json()["movies"] == []
+
+
+def test_sqlite_persistence_and_scheduler_recovery_after_restart():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        db_path = Path(tmpdir) / "persist_test.db"
+
+        class PersistConfig(Config):
+            TESTING = False
+            SQLALCHEMY_DATABASE_URI = f"sqlite:///{db_path.as_posix()}"
+            ALLOW_MOCK_URLS = True
+
+        # Boot 1: add a movie and update check interval to 12 minutes
+        app1 = create_app(config_class=PersistConfig, start_scheduler=False)
+        client1 = app1.test_client()
+        client1.post(
+            "/api/movies",
+            json={
+                "movie_name": "Persisted Movie",
+                "booking_url": "mock://closed",
+                "city": "Hyderabad",
+                "check_immediately": True,
+            },
+        )
+        client1.put("/api/settings", json={"check_interval": 12})
+
+        # Boot 2 (simulated restart): verify movie + interval + single scheduler job recovered
+        app2 = create_app(config_class=PersistConfig, start_scheduler=False)
+        try:
+            scheduler = init_scheduler(app2)
+            jobs = scheduler.get_jobs()
+            assert len(jobs) == 1
+            assert get_scheduler_status()["running"] is True
+
+            # Calling init_scheduler again must NOT create duplicate jobs
+            init_scheduler(app2)
+            assert len(scheduler.get_jobs()) == 1
+
+            client2 = app2.test_client()
+            movies = client2.get("/api/movies").get_json()["movies"]
+            assert len(movies) == 1
+            assert movies[0]["movie_name"] == "Persisted Movie"
+            settings = client2.get("/api/settings").get_json()["settings"]
+            assert settings["check_interval"] == 12
+        finally:
+            shutdown_scheduler()
+            with app2.app_context():
+                db.session.remove()
+                db.engine.dispose()
+            with app1.app_context():
+                db.session.remove()
+                db.engine.dispose()

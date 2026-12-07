@@ -1,0 +1,15 @@
+# Python
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/.env
+backend/database/*.db
+backend/.ci_state/
+instance/
+*.db
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+.DS_Store
