@@ -10,6 +10,15 @@ def utcnow() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def format_utc_iso(dt: datetime | None) -> str | None:
+    """Ensure SQLite-loaded UTC datetimes always serialize with explicit UTC offset."""
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.isoformat()
+
+
 class Movie(db.Model):
     """Stores movie monitoring targets, current/previous status, and metadata."""
 
@@ -106,7 +115,7 @@ class Movie(db.Model):
             "watch_after_date": self.watch_after_date or "",
             "last_error": self.last_error,
             "last_notified_status": self.last_notified_status,
-            "last_checked": self.last_checked.isoformat() if self.last_checked else None,
-            "created_at": self.created_at.isoformat() if self.created_at else None,
-            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+            "last_checked": format_utc_iso(self.last_checked),
+            "created_at": format_utc_iso(self.created_at),
+            "updated_at": format_utc_iso(self.updated_at),
         }

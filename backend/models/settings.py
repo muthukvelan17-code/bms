@@ -2,6 +2,7 @@
 
 from datetime import datetime, timezone
 from database.db import db
+from models.movie import format_utc_iso
 
 
 def utcnow() -> datetime:
@@ -41,5 +42,5 @@ class Settings(db.Model):
             "telegram_enabled": self.telegram_enabled,
             "email_enabled": self.email_enabled,
             "check_interval": self.check_interval,
-            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
+            "updated_at": format_utc_iso(self.updated_at),
         }

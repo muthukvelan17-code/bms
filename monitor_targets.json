@@ -1,10 +1,18 @@
 [
   {
-    "movie_name": "Rakki Cinemas: OMR, Kelambakkam",
+    "movie_name": "Rakki Cinemas: OMR, Kelambakkam (BookMyShow)",
     "booking_url": "https://in.bookmyshow.com/cinemas/CHEN/rakki-cinemas-omr-kelambakkam/buytickets/RAKK/20261207",
     "city": "Chennai",
     "theatre": "Rakki Cinemas: OMR, Kelambakkam",
     "watch_after_date": "2026-12-09",
+    "enabled": true
+  },
+  {
+    "movie_name": "Vettri Theatres RGB Laser, Chrompet (District)",
+    "booking_url": "https://www.district.in/movies/vettri-theatres-rgb-laser-chrompet-chennai-CD4891",
+    "city": "Chennai",
+    "theatre": "Vettri Theatres RGB Laser, Chrompet, Chennai",
+    "watch_after_date": "",
     "enabled": true
   }
 ]

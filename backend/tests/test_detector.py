@@ -14,7 +14,9 @@ from services.url_validator import URLValidationError, validate_booking_url
 
 def test_valid_bookmyshow_urls():
     url = "https://in.bookmyshow.com/movies/chennai/example-movie/ET00123456"
+    district_url = "https://www.district.in/movies/vettri-theatres-rgb-laser-chrompet-chennai-CD4891"
     assert validate_booking_url(url) == url
+    assert validate_booking_url(district_url) == district_url
     assert validate_booking_url("mock://closed", allow_mock=True) == "mock://closed"
 
 
@@ -108,3 +110,42 @@ def test_detect_bookmyshow_date_strip_ignores_disabled_dates():
     assert result.detected_dates == ["2026-12-07", "2026-12-08", "2026-12-09"]
     assert "2026-12-10" not in result.detected_dates
     assert "2026-12-11" not in result.detected_dates
+
+
+def test_detect_district_next_data_dates_and_sessions():
+    html = """
+    <html><body>
+      <p>No shows playing at the moment</p>
+      <script id="__NEXT_DATA__" type="application/json">
+      {
+        "props": {
+          "pageProps": {
+            "data": {
+              "serverState": {
+                "4891": {
+                  "meta": {"cinema": {"name": "Vettri Theatres RGB Laser, Chrompet, Chennai"}},
+                  "data": {"sessionDates": ["2026-12-07", "2026-12-08", "2026-12-12"]},
+                  "pageData": {
+                    "sessions": [
+                      {"showDate": "2026-12-07", "showTimeText": "10:30 PM"}
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      </script>
+    </body></html>
+    """
+    result = detect_booking_status(
+        html,
+        status_code=200,
+        url="https://www.district.in/movies/vettri-theatres-rgb-laser-chrompet-chennai-CD4891",
+        theatre_filter="Vettri Theatres",
+    )
+    assert result.status == STATUS_OPEN
+    assert result.detected_dates == ["2026-12-07", "2026-12-08", "2026-12-12"]
+    assert result.detected_showtimes == ["10:30 PM"]
+    assert result.matched_theatre is True

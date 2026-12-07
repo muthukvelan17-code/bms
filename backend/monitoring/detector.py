@@ -207,6 +207,100 @@ def _extract_dates_and_times(
     return dates[:15], showtimes[:25]
 
 
+def _detect_district_next_data(
+    soup: BeautifulSoup, url: str = "", theatre_filter: str | None = None
+) -> DetectionResult | None:
+    """
+    Parse District.in Next.js __NEXT_DATA__ JSON payload when present.
+    Returns None if the page is not a District.in Next.js listing.
+    """
+    next_script = soup.find("script", id="__NEXT_DATA__")
+    if not next_script or not next_script.string:
+        return None
+    if url and "district.in" not in url.lower():
+        return None
+
+    try:
+        payload = json.loads(next_script.string)
+    except (TypeError, json.JSONDecodeError):
+        return None
+
+    page_props = payload.get("props", {}).get("pageProps", {})
+    if not isinstance(page_props, dict):
+        return None
+
+    server_state = page_props.get("data", {}).get("serverState")
+    movies_state = page_props.get("initialState", {}).get("movies", {})
+    candidate_maps = []
+    for source in (
+        server_state,
+        movies_state.get("cinemaSessions") if isinstance(movies_state, dict) else None,
+        movies_state.get("movieSessions") if isinstance(movies_state, dict) else None,
+    ):
+        if isinstance(source, dict) and source:
+            candidate_maps.append(source)
+
+    if not candidate_maps:
+        return None
+
+    dates: list[str] = []
+    showtimes: list[str] = []
+    cinema_names: list[str] = []
+
+    for state_map in candidate_maps:
+        for entry in state_map.values():
+            if not isinstance(entry, dict):
+                continue
+
+            cinema_label = (
+                entry.get("meta", {}).get("cinema", {}).get("name")
+                or entry.get("meta", {}).get("cinema", {}).get("label")
+                or ""
+            )
+            if cinema_label:
+                cinema_names.append(cinema_label.lower())
+
+            for d in entry.get("data", {}).get("sessionDates") or []:
+                d_str = str(d).strip()
+                if d_str and d_str not in dates:
+                    dates.append(d_str)
+
+            for sess in entry.get("pageData", {}).get("sessions") or []:
+                if not isinstance(sess, dict):
+                    continue
+                s_date = str(sess.get("showDate") or "").strip()
+                if s_date and s_date not in dates:
+                    dates.append(s_date)
+                s_time = str(sess.get("showTimeText") or "").strip().upper()
+                if s_time and s_time not in showtimes:
+                    showtimes.append(s_time)
+
+    dates = sorted(dates)[:15]
+    showtimes = showtimes[:25]
+
+    matched_theatre: bool | None = None
+    if theatre_filter and theatre_filter.strip():
+        needle = theatre_filter.strip().lower()
+        matched_theatre = any(needle in name for name in cinema_names)
+
+    if dates or showtimes:
+        return DetectionResult(
+            status=STATUS_OPEN,
+            detected_dates=dates,
+            detected_showtimes=showtimes,
+            matched_theatre=matched_theatre,
+            reason="Active District.in session dates/showtimes detected.",
+        )
+
+    return DetectionResult(
+        status=STATUS_NO_SHOWS,
+        detected_dates=[],
+        detected_showtimes=[],
+        matched_theatre=matched_theatre,
+        reason="District.in reports no active show sessions.",
+    )
+
+
 def detect_booking_status(
     html_content: str,
     status_code: int = 200,
@@ -259,6 +353,14 @@ def detect_booking_status(
             )
 
     soup = BeautifulSoup(html_content, "html.parser")
+
+    # District.in structured Next.js payload check
+    district_result = _detect_district_next_data(
+        soup, url=url, theatre_filter=theatre_filter
+    )
+    if district_result is not None:
+        return district_result
+
     # Remove script/style noise from visible text inspection (keep ld+json handled separately)
     visible_soup = BeautifulSoup(html_content, "html.parser")
     for tag in visible_soup(["script", "style", "noscript"]):

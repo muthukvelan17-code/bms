@@ -76,6 +76,8 @@ class Config:
     ALLOWED_DOMAINS = (
         "bookmyshow.com",
         "in.bookmyshow.com",
+        "district.in",
+        "www.district.in",
     )
 
 

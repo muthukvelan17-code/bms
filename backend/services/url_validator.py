@@ -11,7 +11,7 @@ class URLValidationError(ValueError):
     """Raised when a submitted booking URL fails validation."""
 
 
-ALLOWED_BMS_HOSTS = ("bookmyshow.com",)
+ALLOWED_HOSTS = ("bookmyshow.com", "district.in")
 ALLOWED_MOCK_SCENARIOS = {
     "open",
     "closed",
@@ -23,9 +23,9 @@ ALLOWED_MOCK_SCENARIOS = {
 }
 
 
-def _is_permitted_bookmyshow_host(hostname: str) -> bool:
+def _is_permitted_host(hostname: str) -> bool:
     host = (hostname or "").lower().rstrip(".")
-    return any(host == domain or host.endswith(f".{domain}") for domain in ALLOWED_BMS_HOSTS)
+    return any(host == domain or host.endswith(f".{domain}") for domain in ALLOWED_HOSTS)
 
 
 def validate_booking_url(url: str, allow_mock: bool = True) -> str:
@@ -64,14 +64,14 @@ def validate_booking_url(url: str, allow_mock: bool = True) -> str:
     if not parsed.netloc or not parsed.hostname:
         raise URLValidationError("Booking URL must include a valid domain name.")
 
-    if not _is_permitted_bookmyshow_host(parsed.hostname):
+    if not _is_permitted_host(parsed.hostname):
         raise URLValidationError(
-            "Only BookMyShow URLs (bookmyshow.com) are permitted for monitoring."
+            "Only BookMyShow (bookmyshow.com) and District (district.in) URLs are permitted."
         )
 
     if not parsed.path or parsed.path == "/":
         raise URLValidationError(
-            "Please provide a specific BookMyShow movie or ticket booking page URL."
+            "Please provide a specific movie, cinema, or ticket booking page URL."
         )
 
     return cleaned

@@ -3,6 +3,7 @@
 import json
 from datetime import datetime, timezone
 from database.db import db
+from models.movie import format_utc_iso
 
 
 def utcnow() -> datetime:
@@ -50,6 +51,6 @@ class MonitoringHistory(db.Model):
             "status": self.status,
             "detected_dates": self._parse_json_list(self.detected_dates),
             "detected_showtimes": self._parse_json_list(self.detected_showtimes),
-            "checked_at": self.checked_at.isoformat() if self.checked_at else None,
+            "checked_at": format_utc_iso(self.checked_at),
             "error_message": self.error_message,
         }

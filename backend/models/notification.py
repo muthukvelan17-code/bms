@@ -2,6 +2,7 @@
 
 from datetime import datetime, timezone
 from database.db import db
+from models.movie import format_utc_iso
 
 
 def utcnow() -> datetime:
@@ -35,6 +36,6 @@ class Notification(db.Model):
             "movie_name": self.movie.movie_name if self.movie else None,
             "notification_type": self.notification_type,
             "message": self.message,
-            "sent_at": self.sent_at.isoformat() if self.sent_at else None,
+            "sent_at": format_utc_iso(self.sent_at),
             "delivery_status": self.delivery_status,
         }

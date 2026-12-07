@@ -23,11 +23,16 @@ function isValidUrlInput(raw) {
       return "URL must start with https:// (or mock:// for local testing).";
     }
     const host = parsed.hostname.toLowerCase();
-    if (host !== "bookmyshow.com" && !host.endsWith(".bookmyshow.com")) {
-      return "Only BookMyShow URLs (bookmyshow.com) are allowed.";
+    const isAllowed =
+      host === "bookmyshow.com" ||
+      host.endsWith(".bookmyshow.com") ||
+      host === "district.in" ||
+      host.endsWith(".district.in");
+    if (!isAllowed) {
+      return "Only BookMyShow (bookmyshow.com) and District (district.in) URLs are allowed.";
     }
     if (!parsed.pathname || parsed.pathname === "/") {
-      return "Please enter a specific BookMyShow movie or booking page URL.";
+      return "Please enter a specific movie, cinema, or booking page URL.";
     }
     return null;
   } catch {
@@ -134,13 +139,13 @@ export default function MovieFormModal({
 
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-              BookMyShow Booking URL *
+              BookMyShow / District URL *
             </label>
             <input
               type="text"
               value={form.booking_url}
               onChange={(e) => setForm({ ...form, booking_url: e.target.value })}
-              placeholder="https://in.bookmyshow.com/movies/chennai/movie-name/ET00123456"
+              placeholder="https://in.bookmyshow.com/... or https://www.district.in/movies/..."
               className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             {!initialMovie && (

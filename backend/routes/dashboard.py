@@ -4,6 +4,7 @@ from flask import Blueprint, jsonify
 from sqlalchemy import func
 from database.db import db
 from models import Movie, Settings
+from models.movie import format_utc_iso
 from monitoring.detector import (
     STATUS_ACCESS_BLOCKED,
     STATUS_CLOSED,
@@ -54,7 +55,7 @@ def get_dashboard_summary():
             "closed_bookings": closed_bookings,
             "unknown_bookings": unknown_bookings,
             "blocked_bookings": blocked_bookings,
-            "last_checked": last_checked_dt.isoformat() if last_checked_dt else None,
+            "last_checked": format_utc_iso(last_checked_dt),
             "next_scheduled_check": scheduler.get("next_run_time"),
             "scheduler_running": scheduler.get("running", False),
             "check_interval": settings.check_interval,
