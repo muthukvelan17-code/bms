@@ -146,16 +146,17 @@ export default function MovieFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-purple-950/65 backdrop-blur-md">
+      <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto bg-white/95 dark:bg-[#1f1244]/95 backdrop-blur-xl border border-purple-300/70 dark:border-purple-500/40 rounded-3xl shadow-2xl">
+        <div className="h-1.5 w-full bg-gradient-to-r from-cyan-400 via-violet-500 via-fuchsia-500 to-orange-500" />
+        <div className="flex items-center justify-between px-6 py-4 border-b border-purple-200/70 dark:border-purple-500/30">
+          <h2 className="text-lg font-extrabold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-orange-500 bg-clip-text text-transparent">
             {initialMovie ? "Edit Monitored Listing" : "Add Booking URL to Monitor"}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="p-1.5 rounded-xl text-purple-600 dark:text-purple-200 hover:bg-purple-100 dark:hover:bg-purple-900/50"
           >
             <X className="w-5 h-5" />
           </button>
@@ -367,7 +368,7 @@ export default function MovieFormModal({
             <button
               type="submit"
               disabled={submitting || detecting}
-              className="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white shadow-sm"
+              className="px-5 py-2.5 rounded-2xl text-sm font-bold bg-gradient-to-r from-violet-600 via-fuchsia-600 to-orange-500 hover:brightness-110 disabled:opacity-60 text-white shadow-lg shadow-fuchsia-500/25 transition-all"
             >
               {submitting
                 ? "Saving..."

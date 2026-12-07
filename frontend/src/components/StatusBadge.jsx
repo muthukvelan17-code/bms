@@ -4,32 +4,32 @@ const STATUS_STYLES = {
   BOOKING_OPEN: {
     label: "BOOKING OPEN",
     classes:
-      "bg-emerald-100 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800",
-    dot: "bg-emerald-500",
+      "bg-gradient-to-r from-emerald-500 via-green-500 to-teal-500 text-white border-emerald-400/50 shadow-md shadow-emerald-500/30",
+    dot: "bg-lime-200 animate-pulse",
   },
   BOOKING_CLOSED: {
     label: "BOOKING CLOSED",
     classes:
-      "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800",
-    dot: "bg-rose-500",
+      "bg-gradient-to-r from-rose-500 via-orange-500 to-amber-500 text-white border-rose-400/50 shadow-md shadow-orange-500/25",
+    dot: "bg-yellow-100",
   },
   NO_SHOWS_AVAILABLE: {
     label: "NO SHOWS",
     classes:
-      "bg-rose-100 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800",
-    dot: "bg-rose-500",
+      "bg-gradient-to-r from-orange-500 to-amber-500 text-white border-orange-400/50 shadow-md shadow-orange-500/25",
+    dot: "bg-yellow-100",
   },
   ACCESS_BLOCKED: {
     label: "ACCESS BLOCKED",
     classes:
-      "bg-amber-100 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800",
-    dot: "bg-amber-500",
+      "bg-gradient-to-r from-amber-400 via-yellow-400 to-orange-400 text-indigo-950 border-amber-300 shadow-md shadow-amber-400/30",
+    dot: "bg-orange-700",
   },
   UNKNOWN: {
     label: "UNKNOWN",
     classes:
-      "bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700",
-    dot: "bg-slate-400",
+      "bg-gradient-to-r from-violet-500/20 via-purple-500/20 to-blue-500/20 text-purple-800 dark:text-purple-200 border-purple-400/40",
+    dot: "bg-purple-500",
   },
 };
 
@@ -37,9 +37,9 @@ export default function StatusBadge({ status }) {
   const config = STATUS_STYLES[status] || STATUS_STYLES.UNKNOWN;
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap ${config.classes}`}
+      className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold tracking-wide border whitespace-nowrap transition-transform duration-200 hover:scale-105 ${config.classes}`}
     >
-      <span className={`w-1.5 h-1.5 rounded-full ${config.dot}`} />
+      <span className={`w-2 h-2 rounded-full ${config.dot}`} />
       {config.label}
     </span>
   );

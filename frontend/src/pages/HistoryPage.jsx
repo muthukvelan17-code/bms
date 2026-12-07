@@ -41,14 +41,14 @@ export default function HistoryPage({ movies }) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fadeSlideUp">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h2 className="text-3xl font-extrabold tracking-tight bg-gradient-to-r from-violet-600 via-purple-600 via-fuchsia-500 to-orange-500 bg-clip-text text-transparent">
             Monitoring History & Alerts
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Automatically retains the latest 20 entries; older entries are deleted automatically.
+          <p className="text-sm font-medium text-indigo-900/75 dark:text-purple-200/80">
+            Automatically retains the latest 20 entries; older entries are pruned cleanly.
           </p>
         </div>
 
@@ -56,7 +56,7 @@ export default function HistoryPage({ movies }) {
           <select
             value={selectedMovieId}
             onChange={(e) => setSelectedMovieId(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="px-3.5 py-2 rounded-xl border border-purple-200/80 dark:border-purple-500/35 bg-white/90 dark:bg-[#190e38]/90 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-violet-500"
           >
             <option value="">All Movies</option>
             {movies.map((m) => (
@@ -69,7 +69,7 @@ export default function HistoryPage({ movies }) {
           <button
             type="button"
             onClick={loadLogs}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-cyan-500 to-blue-600 hover:brightness-110 text-white shadow-md shadow-cyan-500/25 transition-all"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -78,7 +78,7 @@ export default function HistoryPage({ movies }) {
           <button
             type="button"
             onClick={handleClearCurrentTab}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-rose-500 to-orange-500 hover:brightness-110 text-white shadow-md shadow-rose-500/25 transition-all"
           >
             <Trash2 className="w-4 h-4" />
             Clear All
@@ -86,14 +86,14 @@ export default function HistoryPage({ movies }) {
         </div>
       </div>
 
-      <div className="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/80">
+      <div className="inline-flex p-1.5 rounded-2xl glass-panel gap-1">
         <button
           type="button"
           onClick={() => setView("checks")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
             view === "checks"
-              ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-              : "text-slate-600 dark:text-slate-400"
+              ? "bg-gradient-to-r from-blue-500 via-indigo-500 to-violet-600 text-white shadow-md"
+              : "text-purple-800 dark:text-purple-200 hover:bg-purple-500/10"
           }`}
         >
           <HistoryIcon className="w-4 h-4" />
@@ -102,10 +102,10 @@ export default function HistoryPage({ movies }) {
         <button
           type="button"
           onClick={() => setView("notifications")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold transition-all ${
             view === "notifications"
-              ? "bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm"
-              : "text-slate-600 dark:text-slate-400"
+              ? "bg-gradient-to-r from-amber-400 via-orange-500 to-fuchsia-600 text-white shadow-md"
+              : "text-purple-800 dark:text-purple-200 hover:bg-purple-500/10"
           }`}
         >
           <Bell className="w-4 h-4" />
@@ -114,33 +114,36 @@ export default function HistoryPage({ movies }) {
       </div>
 
       {view === "checks" ? (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <div className="glass-panel rounded-3xl overflow-hidden">
           {!history.length ? (
-            <div className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+            <div className="p-12 text-center text-sm font-medium text-purple-800/75 dark:text-purple-200/75">
               No monitoring checks recorded yet.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    <th className="px-5 py-3.5">Checked At</th>
-                    <th className="px-4 py-3.5">Movie</th>
-                    <th className="px-4 py-3.5">Previous Status</th>
-                    <th className="px-4 py-3.5">Current Status</th>
-                    <th className="px-4 py-3.5">Detected Dates / Errors</th>
+                  <tr className="border-b border-purple-200/70 dark:border-purple-500/30 bg-gradient-to-r from-blue-500/15 via-violet-500/15 to-emerald-500/15 text-xs font-extrabold uppercase tracking-wider text-purple-900 dark:text-purple-100">
+                    <th className="px-5 py-4">Checked At</th>
+                    <th className="px-4 py-4">Movie / Theatre</th>
+                    <th className="px-4 py-4">Previous Status</th>
+                    <th className="px-4 py-4">Current Status</th>
+                    <th className="px-4 py-4">Detected Dates / Errors</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-purple-200/50 dark:divide-purple-500/20">
                   {history.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                      <td className="px-5 py-3.5 whitespace-nowrap text-xs text-slate-600 dark:text-slate-400">
+                    <tr
+                      key={item.id}
+                      className="hover:bg-gradient-to-r hover:from-blue-500/10 hover:via-purple-500/5 hover:to-emerald-500/10 transition-colors"
+                    >
+                      <td className="px-5 py-3.5 whitespace-nowrap text-xs font-semibold text-purple-900/80 dark:text-purple-200/85">
                         {formatTimestamp(item.checked_at)}
                       </td>
-                      <td className="px-4 py-3.5 font-medium text-slate-900 dark:text-white">
+                      <td className="px-4 py-3.5 font-bold text-indigo-950 dark:text-white">
                         {item.movie_name || `Movie #${item.movie_id}`}
                         {item.city && (
-                          <span className="ml-1.5 text-xs font-normal text-slate-500">
+                          <span className="ml-1.5 text-xs font-semibold text-cyan-700 dark:text-cyan-300">
                             ({item.city})
                           </span>
                         )}
@@ -149,7 +152,7 @@ export default function HistoryPage({ movies }) {
                         {item.previous_status ? (
                           <StatusBadge status={item.previous_status} />
                         ) : (
-                          <span className="text-xs text-slate-400">—</span>
+                          <span className="text-xs text-purple-400">—</span>
                         )}
                       </td>
                       <td className="px-4 py-3.5">
@@ -157,18 +160,18 @@ export default function HistoryPage({ movies }) {
                       </td>
                       <td className="px-4 py-3.5 max-w-md">
                         {item.detected_dates?.length > 0 && (
-                          <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                          <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                             Dates: {item.detected_dates.join(", ")}
                           </p>
                         )}
                         {item.error_message ? (
-                          <p className="flex items-start gap-1 text-xs text-amber-600 dark:text-amber-400">
+                          <p className="flex items-start gap-1 text-xs font-medium text-orange-700 dark:text-amber-300">
                             <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
                             <span>{item.error_message}</span>
                           </p>
                         ) : (
                           !item.detected_dates?.length && (
-                            <span className="text-xs text-slate-400">No errors</span>
+                            <span className="text-xs text-purple-400">No errors</span>
                           )
                         )}
                       </td>
@@ -180,43 +183,45 @@ export default function HistoryPage({ movies }) {
           )}
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <div className="space-y-3">
           {!notifications.length ? (
-            <div className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+            <div className="glass-panel rounded-3xl p-12 text-center text-sm font-medium text-purple-800/75 dark:text-purple-200/75">
               No notifications have been triggered yet. Alerts fire once when booking opens.
             </div>
           ) : (
-            <div className="divide-y divide-slate-200 dark:divide-slate-800">
-              {notifications.map((n) => (
-                <div key={n.id} className="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-slate-900 dark:text-white">
-                        {n.movie_name || `Movie #${n.movie_id}`}
-                      </span>
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium uppercase bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
-                        {n.notification_type}
-                      </span>
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase ${
-                          n.delivery_status === "sent"
-                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                            : "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
-                        }`}
-                      >
-                        {n.delivery_status}
-                      </span>
-                    </div>
-                    <pre className="whitespace-pre-wrap text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
-                      {n.message}
-                    </pre>
+            notifications.map((n) => (
+              <div
+                key={n.id}
+                className="relative overflow-hidden glass-panel rounded-2xl p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+              >
+                <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-amber-400 via-orange-500 to-fuchsia-600" />
+                <div className="space-y-2 pl-2 flex-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-bold text-sm text-indigo-950 dark:text-white">
+                      {n.movie_name || `Movie #${n.movie_id}`}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold uppercase bg-gradient-to-r from-violet-500 to-blue-500 text-white">
+                      {n.notification_type}
+                    </span>
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold uppercase ${
+                        n.delivery_status === "sent"
+                          ? "bg-gradient-to-r from-emerald-500 to-green-500 text-white"
+                          : "bg-gradient-to-r from-rose-500 to-orange-500 text-white"
+                      }`}
+                    >
+                      {n.delivery_status}
+                    </span>
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                    {formatTimestamp(n.sent_at)}
-                  </div>
+                  <pre className="whitespace-pre-wrap text-xs text-indigo-950 dark:text-purple-100 bg-white/80 dark:bg-[#190e38]/90 p-3.5 rounded-xl border border-purple-200/70 dark:border-purple-500/30">
+                    {n.message}
+                  </pre>
                 </div>
-              ))}
-            </div>
+                <div className="text-xs font-semibold text-purple-800/75 dark:text-purple-200/80 whitespace-nowrap">
+                  {formatTimestamp(n.sent_at)}
+                </div>
+              </div>
+            ))
           )}
         </div>
       )}
