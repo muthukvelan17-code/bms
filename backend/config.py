@@ -42,6 +42,9 @@ class Config:
     DEFAULT_CHECK_INTERVAL_MINUTES = max(
         1, int(os.getenv("DEFAULT_CHECK_INTERVAL_MINUTES", "5"))
     )
+    MAX_HISTORY_ENTRIES = max(
+        1, int(os.getenv("MAX_HISTORY_ENTRIES", "20"))
+    )
     REQUEST_TIMEOUT_SECONDS = max(
         5, int(os.getenv("REQUEST_TIMEOUT_SECONDS", "15"))
     )

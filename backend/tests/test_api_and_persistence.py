@@ -101,6 +101,34 @@ def test_inspect_url_and_auto_populate_movie_from_url_only(client):
     assert created_movie["current_status"] == "BOOKING_OPEN"
 
 
+def test_history_prunes_automatically_to_max_20_entries(client):
+    create_resp = client.post(
+        "/api/movies",
+        json={
+            "movie_name": "Prune Test",
+            "booking_url": "mock://closed",
+            "city": "Chennai",
+            "notification_preference": "none",
+            "check_immediately": False,
+        },
+    )
+    movie_id = create_resp.get_json()["movie"]["id"]
+
+    # Trigger 25 checks -> database retains only latest 20 entries
+    for _ in range(25):
+        resp = client.post(f"/api/movies/{movie_id}/check")
+        assert resp.status_code == 200
+
+    hist_resp = client.get("/api/history?limit=100")
+    assert len(hist_resp.get_json()["history"]) == 20
+
+    # Manual clear endpoint works as well
+    del_resp = client.delete("/api/history")
+    assert del_resp.status_code == 200
+    assert del_resp.get_json()["deleted"] == 20
+    assert client.get("/api/history").get_json()["history"] == []
+
+
 def test_sqlite_persistence_and_scheduler_recovery_after_restart():
     with tempfile.TemporaryDirectory() as tmpdir:
         db_path = Path(tmpdir) / "persist_test.db"

@@ -9,6 +9,7 @@ Ensures notifications fire ONLY once when:
 
 import json
 import logging
+from flask import current_app
 from database.db import db
 from models import Movie, Notification, Settings
 from monitoring.detector import STATUS_OPEN
@@ -225,5 +226,18 @@ def dispatch_booking_notifications(
         movie.last_notified_signature = build_availability_signature(
             new_status, sig_dates
         )
+
+    if results:
+        db.session.flush()
+        max_entries = max(1, int(current_app.config.get("MAX_HISTORY_ENTRIES", 20)))
+        stale_notifs = (
+            Notification.query.order_by(
+                Notification.sent_at.desc(), Notification.id.desc()
+            )
+            .offset(max_entries)
+            .all()
+        )
+        for item in stale_notifs:
+            db.session.delete(item)
 
     return results

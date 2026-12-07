@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { RefreshCw, Bell, History as HistoryIcon, AlertCircle } from "lucide-react";
+import { RefreshCw, Bell, History as HistoryIcon, AlertCircle, Trash2 } from "lucide-react";
 import { api, formatTimestamp } from "../api/client";
 import StatusBadge from "../components/StatusBadge";
 
@@ -29,6 +29,17 @@ export default function HistoryPage({ movies }) {
     loadLogs();
   }, [selectedMovieId]);
 
+  const handleClearCurrentTab = async () => {
+    const label = view === "checks" ? "check history" : "notification history";
+    if (!window.confirm(`Delete all ${label} entries?`)) return;
+    if (view === "checks") {
+      await api.clearHistory();
+    } else {
+      await api.clearNotifications();
+    }
+    await loadLogs();
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -37,11 +48,11 @@ export default function HistoryPage({ movies }) {
             Monitoring History & Alerts
           </h2>
           <p className="text-sm text-slate-500 dark:text-slate-400">
-            Audit every scheduled/manual check, status transition, error, and notification sent.
+            Automatically retains the latest 20 entries; older entries are deleted automatically.
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2.5">
           <select
             value={selectedMovieId}
             onChange={(e) => setSelectedMovieId(e.target.value)}
@@ -62,6 +73,15 @@ export default function HistoryPage({ movies }) {
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
+          </button>
+
+          <button
+            type="button"
+            onClick={handleClearCurrentTab}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+          >
+            <Trash2 className="w-4 h-4" />
+            Clear All
           </button>
         </div>
       </div>

@@ -52,6 +52,21 @@ def save_monitoring_history(
     return entry
 
 
+def prune_monitoring_history(max_entries: int = 20) -> int:
+    """Keep only the newest `max_entries` rows in monitoring_history."""
+    limit = max(1, int(max_entries))
+    stale_rows = (
+        MonitoringHistory.query.order_by(
+            MonitoringHistory.checked_at.desc(), MonitoringHistory.id.desc()
+        )
+        .offset(limit)
+        .all()
+    )
+    for row in stale_rows:
+        db.session.delete(row)
+    return len(stale_rows)
+
+
 def check_booking_availability(
     movie: Movie,
     adapter: BookingDataAdapter | None = None,
@@ -116,6 +131,9 @@ def check_booking_availability(
             detected_showtimes=detection.detected_showtimes,
         )
 
+        db.session.flush()
+        max_history = int(cfg.get("MAX_HISTORY_ENTRIES", 20))
+        prune_monitoring_history(max_history)
         db.session.commit()
 
         logger.info(

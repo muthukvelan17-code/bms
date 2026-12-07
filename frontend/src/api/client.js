@@ -88,6 +88,16 @@ export const api = {
     return request(`/notifications?${params.toString()}`);
   },
 
+  clearHistory: (keep = null) =>
+    request(`/history${keep !== null ? `?keep=${keep}` : ""}`, {
+      method: "DELETE",
+    }),
+
+  clearNotifications: (keep = null) =>
+    request(`/notifications${keep !== null ? `?keep=${keep}` : ""}`, {
+      method: "DELETE",
+    }),
+
   getSettings: () => request("/settings"),
 
   updateSettings: (payload) =>

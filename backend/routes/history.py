@@ -1,7 +1,9 @@
 """Monitoring history and notification log endpoints."""
 
 from flask import Blueprint, jsonify, request
+from database.db import db
 from models import MonitoringHistory, Notification
+from .auth import require_api_key_if_configured
 
 history_bp = Blueprint("history", __name__, url_prefix="/api")
 
@@ -40,3 +42,47 @@ def get_notification_history():
         .all()
     )
     return jsonify({"notifications": [item.to_dict() for item in items]})
+
+
+@history_bp.delete("/history")
+@require_api_key_if_configured
+def clear_monitoring_history():
+    """Delete monitoring history entries, optionally keeping the latest `keep` rows."""
+    keep = request.args.get("keep", type=int)
+    if keep is not None and keep >= 0:
+        stale = (
+            MonitoringHistory.query.order_by(
+                MonitoringHistory.checked_at.desc(), MonitoringHistory.id.desc()
+            )
+            .offset(keep)
+            .all()
+        )
+        for row in stale:
+            db.session.delete(row)
+        deleted = len(stale)
+    else:
+        deleted = MonitoringHistory.query.delete()
+    db.session.commit()
+    return jsonify({"deleted": deleted})
+
+
+@history_bp.delete("/notifications")
+@require_api_key_if_configured
+def clear_notification_history():
+    """Delete notification history entries, optionally keeping the latest `keep` rows."""
+    keep = request.args.get("keep", type=int)
+    if keep is not None and keep >= 0:
+        stale = (
+            Notification.query.order_by(
+                Notification.sent_at.desc(), Notification.id.desc()
+            )
+            .offset(keep)
+            .all()
+        )
+        for row in stale:
+            db.session.delete(row)
+        deleted = len(stale)
+    else:
+        deleted = Notification.query.delete()
+    db.session.commit()
+    return jsonify({"deleted": deleted})
