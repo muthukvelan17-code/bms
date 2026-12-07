@@ -132,6 +132,20 @@ export default function MovieTable({
                         Alerting after: {movie.watch_after_date}
                       </p>
                     )}
+                    {(movie.target_movie || movie.target_date) && (
+                      <div className="mt-1.5 flex flex-wrap gap-1">
+                        {movie.target_movie && (
+                          <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                            Movie: {movie.target_movie}
+                          </span>
+                        )}
+                        {movie.target_date && (
+                          <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                            Date: {movie.target_date}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </td>
 
                   <td className="px-4 py-4 whitespace-nowrap text-xs text-slate-600 dark:text-slate-400">

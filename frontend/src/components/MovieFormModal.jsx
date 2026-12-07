@@ -8,6 +8,8 @@ const INITIAL_FORM = {
   movie_name: "",
   city: "",
   theatre: "",
+  target_movie: "",
+  target_date: "",
   notification_preference: "email",
   watch_after_date: "",
   check_immediately: true,
@@ -63,6 +65,8 @@ export default function MovieFormModal({
         movie_name: initialMovie.movie_name || "",
         city: initialMovie.city || "",
         theatre: initialMovie.theatre || "",
+        target_movie: initialMovie.target_movie || "",
+        target_date: initialMovie.target_date || "",
         notification_preference: initialMovie.notification_preference || defaultPreference,
         watch_after_date: initialMovie.watch_after_date || "",
         check_immediately: false,
@@ -133,6 +137,8 @@ export default function MovieFormModal({
         booking_url: form.booking_url.trim(),
         city: form.city.trim(),
         theatre: form.theatre.trim(),
+        target_movie: form.target_movie.trim(),
+        target_date: form.target_date.trim(),
       });
     } catch (err) {
       setError(err.message || "Failed to save movie.");
@@ -264,9 +270,41 @@ export default function MovieFormModal({
                 type="text"
                 value={form.theatre}
                 onChange={(e) => setForm({ ...form, theatre: e.target.value })}
-                placeholder="Auto-detected for cinemas"
+                placeholder="e.g. PVR Cinemas, Chennai"
                 className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
+            </div>
+          </div>
+
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Specific Movie & Date Filter (Optional)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Target Movie Title
+                </label>
+                <input
+                  type="text"
+                  value={form.target_movie}
+                  onChange={(e) => setForm({ ...form, target_movie: e.target.value })}
+                  placeholder="e.g. Avatar (alerts only for this movie)"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Target Booking Date
+                </label>
+                <input
+                  type="date"
+                  value={form.target_date}
+                  onChange={(e) => setForm({ ...form, target_date: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                />
+              </div>
             </div>
           </div>
 

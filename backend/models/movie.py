@@ -26,7 +26,7 @@ class Movie(db.Model):
 
     id = db.Column(db.Integer, primary_key=True)
     movie_name = db.Column(db.String(200), nullable=False)
-    booking_url = db.Column(db.String(500), nullable=False, unique=True)
+    booking_url = db.Column(db.String(500), nullable=False)
     city = db.Column(db.String(100), nullable=False)
     theatre = db.Column(db.String(200), nullable=True)
 
@@ -44,6 +44,8 @@ class Movie(db.Model):
     detected_dates = db.Column(db.Text, nullable=True)
     detected_showtimes = db.Column(db.Text, nullable=True)
     watch_after_date = db.Column(db.String(20), nullable=True)
+    target_movie = db.Column(db.String(200), nullable=True)
+    target_date = db.Column(db.String(20), nullable=True)
     last_error = db.Column(db.Text, nullable=True)
 
     # Duplicate notification guard
@@ -113,6 +115,8 @@ class Movie(db.Model):
             "detected_dates": self.get_detected_dates(),
             "detected_showtimes": self.get_detected_showtimes(),
             "watch_after_date": self.watch_after_date or "",
+            "target_movie": self.target_movie or "",
+            "target_date": self.target_date or "",
             "last_error": self.last_error,
             "last_notified_status": self.last_notified_status,
             "last_checked": format_utc_iso(self.last_checked),

@@ -124,20 +124,67 @@ def format_telegram_message(
     return "\n".join(lines)
 
 
+def _format_human_date(date_str: str) -> str:
+    """Format YYYY-MM-DD into a readable date like 'December 12, 2026'."""
+    from datetime import datetime
+
+    try:
+        return datetime.strptime(date_str.strip(), "%Y-%m-%d").strftime("%B %d, %Y")
+    except ValueError:
+        return date_str
+
+
 def format_email_content(
     movie: Movie,
     detected_dates: list[str],
     detected_showtimes: list[str],
     is_new_dates_update: bool = False,
 ) -> tuple[str, str]:
-    """Format email subject and plain-text body."""
+    """Format email subject and plain-text body matching targeted or general alert style."""
+    target_movie = (getattr(movie, "target_movie", None) or "").strip()
+    target_date = (getattr(movie, "target_date", None) or "").strip()
+    display_movie = target_movie or movie.movie_name
+    display_theatre = movie.theatre or "Any Theatre"
+
+    if target_date:
+        date_text = _format_human_date(target_date)
+    elif detected_dates:
+        date_text = ", ".join(_format_human_date(d) for d in detected_dates[:6])
+    else:
+        date_text = "Check booking link"
+
+    if target_movie or target_date:
+        subject = f"Movie Booking Opened – {movie.theatre or movie.movie_name}"
+        lines = [
+            "Great news!",
+            "",
+            "The movie you wanted to watch is now available for booking.",
+            "",
+            f"Movie: {display_movie}",
+            f"Theatre: {display_theatre}",
+            f"City: {movie.city}",
+            f"Date: {date_text}",
+        ]
+        if detected_showtimes:
+            lines.append(f"Showtimes: {', '.join(detected_showtimes[:8])}")
+        lines.extend(
+            [
+                "Status: Booking Open",
+                "",
+                "Your selected theatre has opened bookings for your preferred movie and date.",
+                "",
+                f"Booking Link: {movie.booking_url}",
+            ]
+        )
+        return subject, "\n".join(lines)
+
     prefix = "New Booking Dates Open" if is_new_dates_update else "Booking Open"
     subject = f"[{prefix}] {movie.movie_name} ({movie.city})"
     body_lines = [
-        f"Movie: {movie.movie_name}",
+        f"Movie: {display_movie}",
         f"City: {movie.city}",
-        f"Preferred Theatre: {movie.theatre or 'Any'}",
-        f"Status: BOOKING OPEN",
+        f"Preferred Theatre: {display_theatre}",
+        "Status: BOOKING OPEN",
         f"Available Dates: {', '.join(detected_dates) if detected_dates else 'Check booking link'}",
         f"Detected Showtimes: {', '.join(detected_showtimes) if detected_showtimes else 'Check booking link'}",
         "",

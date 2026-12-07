@@ -10,6 +10,7 @@ Provides reusable functions:
 from datetime import datetime, timezone
 import json
 import logging
+import re
 import threading
 from flask import current_app
 from database.db import db
@@ -67,6 +68,20 @@ def prune_monitoring_history(max_entries: int = 20) -> int:
     return len(stale_rows)
 
 
+def _build_target_fetch_url(booking_url: str, target_date: str | None) -> str:
+    """
+    If `target_date` (YYYY-MM-DD) is set on a BookMyShow /buytickets/.../YYYYMMDD URL,
+    swap the date segment so we fetch that exact date's showtimes.
+    """
+    clean_date = (target_date or "").strip()
+    if not clean_date or "bookmyshow.com" not in booking_url.lower():
+        return booking_url
+    compact = clean_date.replace("-", "")
+    if re.search(r"/20\d{6}(?=[/?#]|$)", booking_url):
+        return re.sub(r"/20\d{6}(?=[/?#]|$)", f"/{compact}", booking_url, count=1)
+    return booking_url
+
+
 def check_booking_availability(
     movie: Movie,
     adapter: BookingDataAdapter | None = None,
@@ -90,13 +105,16 @@ def check_booking_availability(
         adapter_mode = cfg.get("MONITORING_ADAPTER", "auto")
         use_playwright = bool(cfg.get("USE_PLAYWRIGHT", False))
 
+        fetch_url = _build_target_fetch_url(
+            movie.booking_url, getattr(movie, "target_date", None)
+        )
         active_adapter = adapter or get_adapter_for_url(
-            movie.booking_url,
+            fetch_url,
             adapter_mode=adapter_mode,
             use_playwright=use_playwright,
         )
 
-        fetch_res = active_adapter.fetch(movie.booking_url, timeout=timeout)
+        fetch_res = active_adapter.fetch(fetch_url, timeout=timeout)
         checked_at = datetime.now(timezone.utc)
         previous_status = movie.current_status
 
@@ -110,8 +128,10 @@ def check_booking_availability(
             detection = detect_booking_status(
                 html_content=fetch_res.html,
                 status_code=fetch_res.status_code,
-                url=movie.booking_url,
+                url=fetch_url,
                 theatre_filter=movie.theatre,
+                target_movie=getattr(movie, "target_movie", None),
+                target_date=getattr(movie, "target_date", None),
             )
 
         movie.previous_status = previous_status

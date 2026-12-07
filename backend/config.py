@@ -91,3 +91,10 @@ class TestConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     ALLOW_MOCK_URLS = True
     DEFAULT_CHECK_INTERVAL_MINUTES = 5
+    TELEGRAM_BOT_TOKEN = ""
+    TELEGRAM_CHAT_ID = ""
+    SMTP_HOST = ""
+    SMTP_USERNAME = ""
+    SMTP_PASSWORD = ""
+    EMAIL_FROM = ""
+    EMAIL_TO = ""

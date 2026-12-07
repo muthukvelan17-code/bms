@@ -27,13 +27,13 @@ def _validate_preference(pref: str | None) -> str:
     return value
 
 
-def _validate_watch_after_date(raw_date: str | None) -> str | None:
+def _validate_iso_date(raw_date: str | None, field_label: str = "Date") -> str | None:
     cleaned = (raw_date or "").strip()
     if not cleaned:
         return None
     if not DATE_STR_PATTERN.match(cleaned):
         raise MovieValidationError(
-            "Watch-after date must be in YYYY-MM-DD format (e.g. 2026-12-09)."
+            f"{field_label} must be in YYYY-MM-DD format (e.g. 2026-12-12)."
         )
     return cleaned
 
@@ -74,6 +74,7 @@ def create_movie(payload: dict) -> Movie:
     movie_name = (payload.get("movie_name") or "").strip()
     city = (payload.get("city") or "").strip()
     theatre = (payload.get("theatre") or "").strip() or None
+    target_movie = (payload.get("target_movie") or "").strip() or None
     raw_url = payload.get("booking_url") or ""
 
     allow_mock = bool(current_app.config.get("ALLOW_MOCK_URLS", True))
@@ -82,24 +83,46 @@ def create_movie(payload: dict) -> Movie:
     except URLValidationError as exc:
         raise MovieValidationError(str(exc)) from exc
 
-    if Movie.query.filter_by(booking_url=booking_url).first():
-        raise MovieValidationError("This booking URL is already being monitored.")
+    target_date = _validate_iso_date(payload.get("target_date"), "Target booking date")
+
+    # Allow multiple movie+theatre+date combinations even on the same booking URL,
+    # only rejecting exact duplicate (booking_url, target_movie, target_date, theatre).
+    duplicate_candidates = Movie.query.filter_by(booking_url=booking_url).all()
+    for dup in duplicate_candidates:
+        if (
+            (dup.target_movie or "").strip().lower() == (target_movie or "").lower()
+            and (dup.target_date or "").strip() == (target_date or "")
+            and (dup.theatre or "").strip().lower() == (theatre or "").lower()
+        ):
+            raise MovieValidationError(
+                "This exact URL + movie + theatre + date combination is already being monitored."
+            )
 
     watch_only_future = bool(payload.get("watch_only_future_dates", False))
-    watch_after_date = _validate_watch_after_date(payload.get("watch_after_date"))
+    watch_after_date = _validate_iso_date(payload.get("watch_after_date"), "Watch-after date")
     baseline_dates: list[str] = []
     baseline_open = False
 
     # Auto-populate missing fields from URL + live page metadata
-    if not movie_name or not city or (watch_only_future and not watch_after_date):
+    if not movie_name or not city or (watch_only_future and not watch_after_date and not target_date):
         extracted = extract_url_metadata(booking_url, fetch_live=True)
         if not movie_name:
-            movie_name = extracted.movie_name
+            movie_name = (
+                f"{target_movie} — {extracted.theatre or extracted.movie_name}"
+                if target_movie
+                else extracted.movie_name
+            )
         if not city:
             city = extracted.city
         if theatre is None and extracted.theatre:
             theatre = extracted.theatre
-        if watch_only_future and not watch_after_date and extracted.current_status == STATUS_OPEN:
+        if (
+            watch_only_future
+            and not watch_after_date
+            and not target_date
+            and not target_movie
+            and extracted.current_status == STATUS_OPEN
+        ):
             baseline_open = True
             baseline_dates = extracted.detected_dates
 
@@ -117,6 +140,8 @@ def create_movie(payload: dict) -> Movie:
         theatre=theatre,
         notification_preference=preference,
         watch_after_date=watch_after_date,
+        target_movie=target_movie,
+        target_date=target_date,
         is_monitoring=bool(payload.get("is_monitoring", True)),
         current_status="UNKNOWN",
     )
@@ -154,11 +179,33 @@ def update_movie(movie: Movie, payload: dict) -> Movie:
         except URLValidationError as exc:
             raise MovieValidationError(str(exc)) from exc
 
-        existing = Movie.query.filter(
+        existing_candidates = Movie.query.filter(
             Movie.booking_url == new_url, Movie.id != movie.id
-        ).first()
-        if existing:
-            raise MovieValidationError("Another movie is already using this booking URL.")
+        ).all()
+        t_movie = (
+            (payload.get("target_movie") or "").strip()
+            if "target_movie" in payload
+            else (movie.target_movie or "")
+        )
+        t_date = (
+            (payload.get("target_date") or "").strip()
+            if "target_date" in payload
+            else (movie.target_date or "")
+        )
+        t_theatre = (
+            (payload.get("theatre") or "").strip()
+            if "theatre" in payload
+            else (movie.theatre or "")
+        )
+        for existing in existing_candidates:
+            if (
+                (existing.target_movie or "").strip().lower() == t_movie.lower()
+                and (existing.target_date or "").strip() == t_date
+                and (existing.theatre or "").strip().lower() == t_theatre.lower()
+            ):
+                raise MovieValidationError(
+                    "Another monitoring entry already uses this exact URL, movie, theatre, and date."
+                )
         movie.booking_url = new_url
 
     if "notification_preference" in payload:
@@ -167,8 +214,16 @@ def update_movie(movie: Movie, payload: dict) -> Movie:
         )
 
     if "watch_after_date" in payload:
-        movie.watch_after_date = _validate_watch_after_date(
-            payload.get("watch_after_date")
+        movie.watch_after_date = _validate_iso_date(
+            payload.get("watch_after_date"), "Watch-after date"
+        )
+
+    if "target_movie" in payload:
+        movie.target_movie = (payload.get("target_movie") or "").strip() or None
+
+    if "target_date" in payload:
+        movie.target_date = _validate_iso_date(
+            payload.get("target_date"), "Target booking date"
         )
 
     if "is_monitoring" in payload:

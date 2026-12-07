@@ -117,6 +117,25 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+
+  getEmailRecipients: () => request("/settings/emails"),
+
+  addEmailRecipient: (payload) =>
+    request("/settings/emails", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  updateEmailRecipient: (id, payload) =>
+    request(`/settings/emails/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteEmailRecipient: (id) =>
+    request(`/settings/emails/${id}`, {
+      method: "DELETE",
+    }),
 };
 
 export function formatTimestamp(isoString) {

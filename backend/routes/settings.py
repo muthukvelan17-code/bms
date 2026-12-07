@@ -3,9 +3,10 @@
 from pathlib import Path
 from flask import Blueprint, current_app, jsonify, request
 from database.db import db
-from models import Settings
+from models import EmailRecipient, Settings
 from monitoring.scheduler import reschedule_monitor_job
 from notifications import send_email_notification, send_telegram_notification
+from notifications.email_service import get_active_email_recipients, is_valid_email
 from .auth import require_api_key_if_configured
 
 settings_bp = Blueprint("settings", __name__, url_prefix="/api/settings")
@@ -34,16 +35,18 @@ def _build_settings_payload(settings: Settings) -> dict:
         (cfg.get("TELEGRAM_BOT_TOKEN") or "").strip()
         and (cfg.get("TELEGRAM_CHAT_ID") or "").strip()
     )
+    active_recipients = get_active_email_recipients()
     email_configured = bool(
         (cfg.get("SMTP_HOST") or "").strip()
         and (cfg.get("EMAIL_FROM") or cfg.get("SMTP_USERNAME") or "").strip()
-        and (cfg.get("EMAIL_TO") or "").strip()
+        and len(active_recipients) > 0
     )
     data = settings.to_dict()
     data.update(
         {
             "telegram_configured": telegram_configured,
             "email_configured": email_configured,
+            "email_recipient_count": len(active_recipients),
             "allow_mock_urls": bool(cfg.get("ALLOW_MOCK_URLS", True)),
             "adapter_mode": cfg.get("MONITORING_ADAPTER", "auto"),
         }
@@ -153,3 +156,74 @@ def save_email_credentials():
         default_interval=current_app.config.get("DEFAULT_CHECK_INTERVAL_MINUTES", 5)
     )
     return jsonify({"saved": True, "settings": _build_settings_payload(settings)})
+
+
+@settings_bp.get("/emails")
+def list_email_recipients():
+    """Return all configured forwarding email recipients."""
+    rows = EmailRecipient.query.order_by(EmailRecipient.id.asc()).all()
+    return jsonify({"recipients": [r.to_dict() for r in rows]})
+
+
+@settings_bp.post("/emails")
+@require_api_key_if_configured
+def add_email_recipient():
+    """Add a new forwarding email address."""
+    payload = request.get_json(silent=True) or {}
+    email = (payload.get("email") or "").strip().lower()
+    label = (payload.get("label") or "").strip() or None
+    is_active = bool(payload.get("is_active", True))
+
+    if not is_valid_email(email):
+        return jsonify({"error": "Please enter a valid email address."}), 400
+
+    if EmailRecipient.query.filter_by(email=email).first():
+        return jsonify({"error": "This email address is already in the list."}), 400
+
+    row = EmailRecipient(email=email, label=label, is_active=is_active)
+    db.session.add(row)
+    db.session.commit()
+    return jsonify({"recipient": row.to_dict()}), 201
+
+
+@settings_bp.put("/emails/<int:recipient_id>")
+@require_api_key_if_configured
+def update_email_recipient(recipient_id: int):
+    """Edit an existing forwarding email address, label, or active state."""
+    row = db.session.get(EmailRecipient, recipient_id)
+    if not row:
+        return jsonify({"error": "Email recipient not found."}), 404
+
+    payload = request.get_json(silent=True) or {}
+    if "email" in payload:
+        new_email = (payload.get("email") or "").strip().lower()
+        if not is_valid_email(new_email):
+            return jsonify({"error": "Please enter a valid email address."}), 400
+        existing = EmailRecipient.query.filter(
+            EmailRecipient.email == new_email, EmailRecipient.id != recipient_id
+        ).first()
+        if existing:
+            return jsonify({"error": "Another entry already uses this email address."}), 400
+        row.email = new_email
+
+    if "label" in payload:
+        row.label = (payload.get("label") or "").strip() or None
+
+    if "is_active" in payload:
+        row.is_active = bool(payload.get("is_active"))
+
+    db.session.commit()
+    return jsonify({"recipient": row.to_dict()})
+
+
+@settings_bp.delete("/emails/<int:recipient_id>")
+@require_api_key_if_configured
+def delete_email_recipient(recipient_id: int):
+    """Remove a forwarding email address."""
+    row = db.session.get(EmailRecipient, recipient_id)
+    if not row:
+        return jsonify({"error": "Email recipient not found."}), 404
+
+    db.session.delete(row)
+    db.session.commit()
+    return jsonify({"deleted": True, "id": recipient_id})

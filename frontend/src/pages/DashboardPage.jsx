@@ -51,7 +51,7 @@ export default function DashboardPage({
       }
       if (search.trim()) {
         const q = search.trim().toLowerCase();
-        const hay = `${m.movie_name} ${m.city} ${m.theatre || ""} ${m.booking_url}`.toLowerCase();
+        const hay = `${m.movie_name} ${m.target_movie || ""} ${m.target_date || ""} ${m.city} ${m.theatre || ""} ${m.booking_url}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
