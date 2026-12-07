@@ -72,6 +72,34 @@ def test_movie_crud_pause_resume_and_history_api(client):
     assert client.get("/api/movies").get_json()["movies"] == []
 
 
+def test_inspect_url_and_auto_populate_movie_from_url_only(client):
+    inspect_resp = client.post(
+        "/api/movies/inspect-url",
+        json={"booking_url": "mock://dec8-only"},
+    )
+    assert inspect_resp.status_code == 200
+    meta = inspect_resp.get_json()["metadata"]
+    assert meta["current_status"] == "BOOKING_OPEN"
+    assert meta["detected_dates"] == ["2026-12-08"]
+    assert meta["suggested_watch_after_date"] == "2026-12-08"
+
+    # Submit ONLY booking_url + watch_only_future_dates without manual name/city
+    auto_create = client.post(
+        "/api/movies",
+        json={
+            "booking_url": "mock://dec8-only",
+            "watch_only_future_dates": True,
+            "notification_preference": "none",
+        },
+    )
+    assert auto_create.status_code == 201
+    created_movie = auto_create.get_json()["movie"]
+    assert created_movie["movie_name"]
+    assert created_movie["city"] == "Chennai"
+    assert created_movie["watch_after_date"] == "2026-12-08"
+    assert created_movie["current_status"] == "BOOKING_OPEN"
+
+
 def test_sqlite_persistence_and_scheduler_recovery_after_restart():
     with tempfile.TemporaryDirectory() as tmpdir:
         db_path = Path(tmpdir) / "persist_test.db"

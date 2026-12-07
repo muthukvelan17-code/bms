@@ -68,6 +68,33 @@ export default function App() {
     return () => clearInterval(interval);
   }, [fetchAll]);
 
+  const getDefaultPreference = () => {
+    if (settings?.email_enabled && settings?.telegram_enabled) return "both";
+    if (settings?.email_enabled) return "email";
+    if (settings?.telegram_enabled) return "telegram";
+    return "email";
+  };
+
+  const handleQuickAddUrl = async (bookingUrl, watchOnlyFutureDates) => {
+    try {
+      const res = await api.createMovie({
+        booking_url: bookingUrl,
+        notification_preference: getDefaultPreference(),
+        watch_only_future_dates: watchOnlyFutureDates,
+        check_immediately: true,
+      });
+      const added = res.movie;
+      showToast(
+        "success",
+        `Auto-detected "${added.movie_name}" (${added.city}) — ${added.current_status}`
+      );
+      await fetchAll();
+    } catch (err) {
+      showToast("error", err.message || "Could not add URL.");
+      throw err;
+    }
+  };
+
   const handleSaveMovie = async (payload) => {
     setSubmittingMovie(true);
     try {
@@ -174,6 +201,7 @@ export default function App() {
               movies={movies}
               checkingId={checkingId}
               checkingAll={checkingAll}
+              onQuickAddUrl={handleQuickAddUrl}
               onOpenAddModal={() => {
                 setEditingMovie(null);
                 setModalOpen(true);
@@ -207,6 +235,7 @@ export default function App() {
       <MovieFormModal
         open={modalOpen}
         initialMovie={editingMovie}
+        defaultPreference={getDefaultPreference()}
         submitting={submittingMovie}
         onClose={() => {
           setModalOpen(false);

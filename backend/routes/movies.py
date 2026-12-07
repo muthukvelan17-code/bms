@@ -10,6 +10,8 @@ from services.movie_service import (
     list_movies,
     update_movie,
 )
+from services.url_metadata import extract_url_metadata
+from services.url_validator import URLValidationError
 from .auth import require_api_key_if_configured
 
 movies_bp = Blueprint("movies", __name__, url_prefix="/api/movies")
@@ -23,6 +25,18 @@ def get_movies():
     city = request.args.get("city")
     movies = list_movies(search=search, status=status, city=city)
     return jsonify({"movies": [m.to_dict() for m in movies]})
+
+
+@movies_bp.post("/inspect-url")
+def inspect_booking_url():
+    """Auto-extract movie/cinema name, city, theatre, and live status from any supported URL."""
+    payload = request.get_json(silent=True) or {}
+    raw_url = payload.get("booking_url") or ""
+    try:
+        info = extract_url_metadata(raw_url, fetch_live=True)
+    except URLValidationError as exc:
+        return jsonify({"error": str(exc)}), 400
+    return jsonify({"metadata": info.to_dict()})
 
 
 @movies_bp.post("")

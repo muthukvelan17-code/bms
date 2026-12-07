@@ -39,6 +39,12 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
+  inspectUrl: (bookingUrl) =>
+    request("/movies/inspect-url", {
+      method: "POST",
+      body: JSON.stringify({ booking_url: bookingUrl }),
+    }),
+
   updateMovie: (id, payload) =>
     request(`/movies/${id}`, {
       method: "PUT",

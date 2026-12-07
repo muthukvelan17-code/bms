@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from "react";
-import { X, AlertCircle } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import { X, AlertCircle, Sparkles, Loader2 } from "lucide-react";
+import { api } from "../api/client";
+import StatusBadge from "./StatusBadge";
 
 const INITIAL_FORM = {
-  movie_name: "",
   booking_url: "",
+  movie_name: "",
   city: "",
   theatre: "",
-  notification_preference: "telegram",
+  notification_preference: "email",
   watch_after_date: "",
   check_immediately: true,
 };
@@ -43,29 +45,76 @@ function isValidUrlInput(raw) {
 export default function MovieFormModal({
   open,
   initialMovie,
+  defaultPreference = "email",
   onClose,
   onSubmit,
   submitting,
 }) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [error, setError] = useState("");
+  const [detecting, setDetecting] = useState(false);
+  const [preview, setPreview] = useState(null);
+  const lastInspectedUrl = useRef("");
 
   useEffect(() => {
     if (initialMovie) {
       setForm({
-        movie_name: initialMovie.movie_name || "",
         booking_url: initialMovie.booking_url || "",
+        movie_name: initialMovie.movie_name || "",
         city: initialMovie.city || "",
         theatre: initialMovie.theatre || "",
-        notification_preference: initialMovie.notification_preference || "telegram",
+        notification_preference: initialMovie.notification_preference || defaultPreference,
         watch_after_date: initialMovie.watch_after_date || "",
         check_immediately: false,
       });
+      lastInspectedUrl.current = initialMovie.booking_url || "";
     } else {
-      setForm(INITIAL_FORM);
+      setForm({ ...INITIAL_FORM, notification_preference: defaultPreference });
+      lastInspectedUrl.current = "";
     }
+    setPreview(null);
     setError("");
-  }, [initialMovie, open]);
+  }, [initialMovie, open, defaultPreference]);
+
+  const runAutoDetect = async (urlToInspect, force = false) => {
+    const trimmed = urlToInspect.trim();
+    if (!trimmed || isValidUrlInput(trimmed)) return;
+    if (!force && lastInspectedUrl.current === trimmed) return;
+
+    lastInspectedUrl.current = trimmed;
+    setDetecting(true);
+    setError("");
+    try {
+      const res = await api.inspectUrl(trimmed);
+      const meta = res.metadata;
+      setPreview(meta);
+      setForm((prev) => ({
+        ...prev,
+        booking_url: meta.booking_url || prev.booking_url,
+        movie_name: meta.movie_name || prev.movie_name,
+        city: meta.city || prev.city,
+        theatre: meta.theatre || prev.theatre,
+        watch_after_date:
+          prev.watch_after_date || meta.suggested_watch_after_date || "",
+      }));
+    } catch (err) {
+      setPreview(null);
+      if (force) setError(err.message || "Could not inspect URL.");
+    } finally {
+      setDetecting(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!open || initialMovie) return undefined;
+    const trimmed = form.booking_url.trim();
+    if (!trimmed || isValidUrlInput(trimmed)) return undefined;
+
+    const timer = setTimeout(() => {
+      runAutoDetect(trimmed);
+    }, 450);
+    return () => clearTimeout(timer);
+  }, [form.booking_url, open, initialMovie]);
 
   if (!open) return null;
 
@@ -73,14 +122,6 @@ export default function MovieFormModal({
     e.preventDefault();
     setError("");
 
-    if (!form.movie_name.trim()) {
-      setError("Movie name is required.");
-      return;
-    }
-    if (!form.city.trim()) {
-      setError("City is required.");
-      return;
-    }
     const urlErr = isValidUrlInput(form.booking_url);
     if (urlErr) {
       setError(urlErr);
@@ -105,7 +146,7 @@ export default function MovieFormModal({
       <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden">
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
           <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-            {initialMovie ? "Edit Monitored Movie" : "Add Movie to Monitor"}
+            {initialMovie ? "Edit Monitored Listing" : "Add Booking URL to Monitor"}
           </h2>
           <button
             type="button"
@@ -125,27 +166,29 @@ export default function MovieFormModal({
           )}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Movie Name *
-            </label>
-            <input
-              type="text"
-              value={form.movie_name}
-              onChange={(e) => setForm({ ...form, movie_name: e.target.value })}
-              placeholder="e.g. Pushpa 2: The Rule"
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-              BookMyShow / District URL *
-            </label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                BookMyShow or District URL *
+              </label>
+              <button
+                type="button"
+                onClick={() => runAutoDetect(form.booking_url, true)}
+                disabled={detecting || Boolean(isValidUrlInput(form.booking_url))}
+                className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline disabled:opacity-40"
+              >
+                {detecting ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Sparkles className="w-3.5 h-3.5" />
+                )}
+                {detecting ? "Detecting details..." : "Auto-detect details"}
+              </button>
+            </div>
             <input
               type="text"
               value={form.booking_url}
               onChange={(e) => setForm({ ...form, booking_url: e.target.value })}
-              placeholder="https://in.bookmyshow.com/... or https://www.district.in/movies/..."
+              placeholder="Paste any BookMyShow or District.in link — fields auto-fill!"
               className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             {!initialMovie && (
@@ -167,16 +210,50 @@ export default function MovieFormModal({
             )}
           </div>
 
+          {preview && (
+            <div className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 space-y-1.5 text-xs">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-indigo-900 dark:text-indigo-200">
+                  Detected from {preview.platform}
+                </span>
+                <StatusBadge status={preview.current_status} />
+              </div>
+              {preview.detected_dates?.length > 0 && (
+                <p className="text-slate-700 dark:text-slate-300">
+                  Open dates: {preview.detected_dates.join(", ")}
+                </p>
+              )}
+              {preview.detected_showtimes?.length > 0 && (
+                <p className="text-slate-500 dark:text-slate-400 truncate">
+                  Showtimes: {preview.detected_showtimes.slice(0, 5).join(", ")}
+                </p>
+              )}
+            </div>
+          )}
+
+          <div>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              Movie / Cinema Name <span className="text-xs text-slate-400">(auto-filled)</span>
+            </label>
+            <input
+              type="text"
+              value={form.movie_name}
+              onChange={(e) => setForm({ ...form, movie_name: e.target.value })}
+              placeholder="Auto-detected when you paste a link"
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                City *
+                City <span className="text-xs text-slate-400">(auto-filled)</span>
               </label>
               <input
                 type="text"
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
-                placeholder="e.g. Chennai"
+                placeholder="Auto-detected"
                 className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -189,7 +266,7 @@ export default function MovieFormModal({
                 type="text"
                 value={form.theatre}
                 onChange={(e) => setForm({ ...form, theatre: e.target.value })}
-                placeholder="e.g. Sathyam Cinemas"
+                placeholder="Auto-detected for cinemas"
                 className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -207,8 +284,8 @@ export default function MovieFormModal({
                 }
                 className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               >
-                <option value="telegram">Telegram Only</option>
                 <option value="email">Email Only</option>
+                <option value="telegram">Telegram Only</option>
                 <option value="both">Telegram + Email</option>
                 <option value="none">Dashboard Only (No Alerts)</option>
               </select>
@@ -253,14 +330,14 @@ export default function MovieFormModal({
             </button>
             <button
               type="submit"
-              disabled={submitting}
+              disabled={submitting || detecting}
               className="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white shadow-sm"
             >
               {submitting
                 ? "Saving..."
                 : initialMovie
                 ? "Save Changes"
-                : "Add Movie"}
+                : "Start Monitoring"}
             </button>
           </div>
         </form>

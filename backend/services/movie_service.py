@@ -5,6 +5,7 @@ from flask import current_app
 from sqlalchemy import or_
 from database.db import db
 from models import Movie
+from .url_metadata import extract_url_metadata
 from .url_validator import URLValidationError, validate_booking_url
 
 VALID_PREFERENCES = {"telegram", "email", "both", "none"}
@@ -64,16 +65,14 @@ def list_movies(
 
 
 def create_movie(payload: dict) -> Movie:
-    """Validate payload and persist a new Movie row."""
+    """
+    Validate payload and persist a new Movie row.
+    If movie_name or city is omitted, automatically extracts metadata from the URL.
+    """
     movie_name = (payload.get("movie_name") or "").strip()
     city = (payload.get("city") or "").strip()
     theatre = (payload.get("theatre") or "").strip() or None
     raw_url = payload.get("booking_url") or ""
-
-    if not movie_name:
-        raise MovieValidationError("Movie name is required.")
-    if not city:
-        raise MovieValidationError("City is required.")
 
     allow_mock = bool(current_app.config.get("ALLOW_MOCK_URLS", True))
     try:
@@ -84,8 +83,27 @@ def create_movie(payload: dict) -> Movie:
     if Movie.query.filter_by(booking_url=booking_url).first():
         raise MovieValidationError("This booking URL is already being monitored.")
 
-    preference = _validate_preference(payload.get("notification_preference"))
+    watch_only_future = bool(payload.get("watch_only_future_dates", False))
     watch_after_date = _validate_watch_after_date(payload.get("watch_after_date"))
+
+    # Auto-populate missing fields from URL + live page metadata
+    if not movie_name or not city or (watch_only_future and not watch_after_date):
+        extracted = extract_url_metadata(booking_url, fetch_live=True)
+        if not movie_name:
+            movie_name = extracted.movie_name
+        if not city:
+            city = extracted.city
+        if theatre is None and extracted.theatre:
+            theatre = extracted.theatre
+        if watch_only_future and not watch_after_date and extracted.suggested_watch_after_date:
+            watch_after_date = extracted.suggested_watch_after_date
+
+    if not movie_name:
+        raise MovieValidationError("Movie name could not be determined.")
+    if not city:
+        raise MovieValidationError("City could not be determined.")
+
+    preference = _validate_preference(payload.get("notification_preference"))
 
     movie = Movie(
         movie_name=movie_name,
