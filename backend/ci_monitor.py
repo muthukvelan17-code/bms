@@ -21,7 +21,7 @@ from flask import Flask
 from config import Config
 from monitoring.adapter import get_adapter_for_url
 from monitoring.detector import STATUS_ACCESS_BLOCKED, STATUS_OPEN, detect_booking_status
-from notifications.dispatcher import build_availability_signature
+from notifications.dispatcher import build_availability_signature, format_date_short
 from notifications.email_service import send_email_notification
 from services.url_validator import validate_booking_url
 
@@ -159,6 +159,7 @@ def run_ci_monitor(
 
             if should_notify:
                 alert_dates = newly_added_dates if newly_added_dates else detection.detected_dates
+                formatted_dates = [format_date_short(d) for d in alert_dates if d]
                 subject = f"[Booking Open] {movie_name} ({city})"
                 body = "\n".join(
                     [
@@ -166,7 +167,7 @@ def run_ci_monitor(
                         f"City: {city}",
                         f"Theatre: {theatre or 'Any'}",
                         "Status: BOOKING OPEN",
-                        f"Newly Available Dates: {', '.join(alert_dates) if alert_dates else 'Check link'}",
+                        f"Newly Available Dates: {', '.join(formatted_dates) if formatted_dates else 'Check link'}",
                         f"Detected Showtimes: {', '.join(detection.detected_showtimes[:8]) if detection.detected_showtimes else 'Check link'}",
                         "",
                         f"Direct Booking Link: {url}",

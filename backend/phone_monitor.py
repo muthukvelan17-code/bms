@@ -64,6 +64,14 @@ def save_state(state_path: Path, state: dict) -> None:
     state_path.write_text(json.dumps(state, indent=2, sort_keys=True), encoding="utf-8")
 
 
+def _format_date_short(date_str: str) -> str:
+    cleaned = (date_str or "").strip()
+    try:
+        return datetime.strptime(cleaned, "%Y-%m-%d").strftime("%d %b")
+    except ValueError:
+        return cleaned
+
+
 def send_smtp_email(subject: str, body: str) -> tuple[bool, str]:
     host = os.getenv("SMTP_HOST", "smtp.gmail.com").strip()
     port = int(os.getenv("SMTP_PORT", "587"))
@@ -179,6 +187,7 @@ def check_once(
         detail = None
         if should_notify:
             alert_dates = newly_added_dates if newly_added_dates else dates_to_record
+            formatted_dates = [_format_date_short(d) for d in alert_dates if d]
             subject = f"[Booking Open] {movie_name} ({city})"
             body = "\n".join(
                 [
@@ -186,7 +195,7 @@ def check_once(
                     f"City: {city}",
                     f"Theatre: {theatre or 'Any'}",
                     "Status: BOOKING OPEN",
-                    f"Newly Available Dates: {', '.join(alert_dates) if alert_dates else 'Check link'}",
+                    f"Newly Available Dates: {', '.join(formatted_dates) if formatted_dates else 'Check link'}",
                     f"Detected Showtimes: {', '.join(detection.detected_showtimes[:8]) if detection.detected_showtimes else 'Check link'}",
                     "",
                     f"Direct Booking Link: {url}",

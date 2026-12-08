@@ -4,9 +4,23 @@ SQLAlchemy database instance and initialization helpers.
 
 from pathlib import Path
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import inspect, text
+from sqlalchemy import event, inspect, text
+from sqlalchemy.engine import Engine
 
 db = SQLAlchemy()
+
+
+@event.listens_for(Engine, "connect")
+def _configure_sqlite_pragma(dbapi_connection, _connection_record):
+    """Enable WAL mode and busy_timeout on SQLite so reads never block during checks."""
+    cursor = dbapi_connection.cursor()
+    try:
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA busy_timeout=30000")
+    except Exception:
+        pass
+    finally:
+        cursor.close()
 
 
 def _ensure_sqlite_columns() -> None:

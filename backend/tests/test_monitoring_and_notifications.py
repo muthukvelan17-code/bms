@@ -89,7 +89,8 @@ def test_new_booking_dates_trigger_once_when_new_slot_opens(app):
         assert mock_tg.call_count == 2
         assert mock_email.call_count == 2
         email_body = mock_email.call_args[0][1]
-        assert "2026-12-09" in email_body
+        assert "09 Dec" in email_body
+        assert "08 Dec" not in email_body
         assert "2026-12-08" not in email_body
         tg_body = mock_tg.call_args[0][0]
         assert "2026-12-09" in tg_body

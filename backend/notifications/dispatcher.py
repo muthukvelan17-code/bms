@@ -7,6 +7,7 @@ Ensures notifications fire ONLY once when:
    not yet been notified.
 """
 
+from datetime import datetime
 import json
 import logging
 from flask import current_app
@@ -124,6 +125,15 @@ def format_telegram_message(
     return "\n".join(lines)
 
 
+def format_date_short(date_str: str) -> str:
+    """Format YYYY-MM-DD as '09 Dec' for concise alert notifications."""
+    cleaned = (date_str or "").strip()
+    try:
+        return datetime.strptime(cleaned, "%Y-%m-%d").strftime("%d %b")
+    except ValueError:
+        return cleaned
+
+
 def format_email_content(
     movie: Movie,
     detected_dates: list[str],
@@ -134,12 +144,13 @@ def format_email_content(
     prefix = "New Booking Dates Open" if is_new_dates_update else "Booking Open"
     subject = f"[{prefix}] {movie.movie_name} ({movie.city})"
     date_label = "Newly Opened Dates" if is_new_dates_update else "Available Dates"
+    formatted_dates = [format_date_short(d) for d in detected_dates if d]
     body_lines = [
         f"Movie: {movie.movie_name}",
         f"City: {movie.city}",
         f"Preferred Theatre: {movie.theatre or 'Any'}",
         "Status: BOOKING OPEN",
-        f"{date_label}: {', '.join(detected_dates) if detected_dates else 'Check booking link'}",
+        f"{date_label}: {', '.join(formatted_dates) if formatted_dates else 'Check booking link'}",
         f"Detected Showtimes: {', '.join(detected_showtimes) if detected_showtimes else 'Check booking link'}",
         "",
         f"Direct Booking URL: {movie.booking_url}",

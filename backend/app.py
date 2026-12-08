@@ -9,7 +9,9 @@ Responsibilities:
 
 import atexit
 import logging
+from logging.handlers import RotatingFileHandler
 import os
+from pathlib import Path
 from flask import Flask, jsonify
 from flask_cors import CORS
 from config import Config
@@ -19,9 +21,24 @@ from routes import dashboard_bp, history_bp, movies_bp, settings_bp
 
 
 def configure_logging() -> None:
+    log_dir = Path(__file__).resolve().parent / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    handlers = [
+        RotatingFileHandler(
+            log_dir / "monitor.log",
+            maxBytes=2 * 1024 * 1024,
+            backupCount=3,
+            encoding="utf-8",
+        )
+    ]
+    if os.name != "nt" or not os.environ.get("RUN_SILENT_LOGS"):
+        handlers.append(logging.StreamHandler())
+
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+        handlers=handlers,
+        force=True,
     )
 
 
@@ -75,4 +92,5 @@ if __name__ == "__main__":
         port=application.config["API_PORT"],
         debug=application.config["FLASK_DEBUG"],
         use_reloader=False,
+        threaded=True,
     )
