@@ -81,7 +81,7 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
 
       <form
         onSubmit={handleSave}
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-6"
+        className="bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-800 border-t-4 border-t-red-600 rounded-2xl p-6 shadow-sm space-y-6"
       >
         <div>
           <label className="block text-sm font-semibold text-slate-900 dark:text-white mb-1">
@@ -210,7 +210,7 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white shadow-sm"
           >
             <Save className="w-4 h-4" />
             {saving ? "Saving..." : "Save Settings"}
@@ -220,7 +220,7 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
 
       <form
         onSubmit={handleSaveAppPassword}
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4"
+        className="bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-800 border-t-4 border-t-red-600 rounded-2xl p-6 shadow-sm space-y-4"
       >
         <div>
           <h3 className="text-base font-semibold text-slate-900 dark:text-white">
@@ -242,7 +242,7 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
           <button
             type="submit"
             disabled={savingCreds}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white"
           >
             <Save className="w-4 h-4" />
             {savingCreds ? "Saving..." : "Save App Password"}

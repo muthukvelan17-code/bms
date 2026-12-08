@@ -172,7 +172,7 @@ export default function MovieFormModal({
                 type="button"
                 onClick={() => runAutoDetect(form.booking_url, true)}
                 disabled={detecting || Boolean(isValidUrlInput(form.booking_url))}
-                className="inline-flex items-center gap-1 text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline disabled:opacity-40"
+                className="inline-flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400 hover:underline disabled:opacity-40"
               >
                 {detecting ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -187,7 +187,7 @@ export default function MovieFormModal({
               value={form.booking_url}
               onChange={(e) => setForm({ ...form, booking_url: e.target.value })}
               placeholder="Paste any BookMyShow or District.in link — fields auto-fill!"
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
             />
             {!initialMovie && (
               <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
@@ -198,7 +198,7 @@ export default function MovieFormModal({
                       key={sample}
                       type="button"
                       onClick={() => setForm({ ...form, booking_url: sample })}
-                      className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 dark:hover:bg-indigo-950 text-slate-700 dark:text-slate-300 transition-colors"
+                      className="px-2 py-0.5 rounded-md bg-red-50 dark:bg-slate-800 hover:bg-red-100 dark:hover:bg-red-950 text-red-700 dark:text-red-300 transition-colors"
                     >
                       {sample}
                     </button>
@@ -209,9 +209,9 @@ export default function MovieFormModal({
           </div>
 
           {preview && (
-            <div className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 space-y-1.5 text-xs">
+            <div className="p-3 rounded-xl bg-red-50/70 dark:bg-red-950/30 border border-red-200 dark:border-red-900 space-y-1.5 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-indigo-900 dark:text-indigo-200">
+                <span className="font-semibold text-red-900 dark:text-red-200">
                   Detected from {preview.platform}
                 </span>
                 <StatusBadge status={preview.current_status} />
@@ -329,7 +329,7 @@ export default function MovieFormModal({
             <button
               type="submit"
               disabled={submitting || detecting}
-              className="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white shadow-sm"
+              className="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white shadow-sm"
             >
               {submitting
                 ? "Saving..."

@@ -16,7 +16,7 @@ export default function SummaryCards({ summary }) {
       value: summary?.total_movies ?? 0,
       sub: `${summary?.active_monitoring ?? 0} active`,
       icon: Film,
-      accent: "text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/50",
+      accent: "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50",
     },
     {
       title: "Bookings Open",
@@ -30,14 +30,14 @@ export default function SummaryCards({ summary }) {
       value: summary?.closed_bookings ?? 0,
       sub: "Closed / No shows",
       icon: Lock,
-      accent: "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/50",
+      accent: "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50",
     },
     {
       title: "Last Checked",
       value: summary?.last_checked ? formatTimestamp(summary.last_checked) : "Never",
       sub: "Most recent scan",
       icon: Clock,
-      accent: "text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800",
+      accent: "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50",
       compactValue: true,
     },
     {
@@ -47,7 +47,7 @@ export default function SummaryCards({ summary }) {
         : "Manual / Off",
       sub: `Every ${summary?.check_interval ?? 5} min`,
       icon: CalendarClock,
-      accent: "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/50",
+      accent: "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50",
       compactValue: true,
     },
     {
@@ -60,7 +60,7 @@ export default function SummaryCards({ summary }) {
       icon: Activity,
       accent: summary?.scheduler_running
         ? "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50"
-        : "text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800",
+        : "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50",
       compactValue: true,
     },
   ];
@@ -72,7 +72,7 @@ export default function SummaryCards({ summary }) {
         return (
           <div
             key={card.title}
-            className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex items-start justify-between gap-3"
+            className="bg-white dark:bg-slate-900 border border-red-100 dark:border-red-900/40 border-t-4 border-t-red-600 rounded-2xl p-4 shadow-sm flex items-start justify-between gap-3"
           >
             <div className="min-w-0">
               <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">

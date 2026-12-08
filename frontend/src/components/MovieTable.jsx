@@ -37,11 +37,11 @@ export default function MovieTable({
   }
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+    <div className="bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/40 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+            <tr className="border-b border-red-100 dark:border-slate-800 bg-red-600 text-xs font-semibold uppercase tracking-wider text-white">
               <th className="px-5 py-3.5">Movie & URL</th>
               <th className="px-4 py-3.5">City / Theatre</th>
               <th className="px-4 py-3.5">Booking Status</th>
@@ -73,7 +73,7 @@ export default function MovieTable({
                       href={movie.booking_url.startsWith("http") ? movie.booking_url : undefined}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 inline-flex items-center gap-1 text-xs text-indigo-600 dark:text-indigo-400 hover:underline truncate max-w-full"
+                      className="mt-1 inline-flex items-center gap-1 text-xs text-red-600 dark:text-red-400 hover:underline truncate max-w-full"
                     >
                       <span className="truncate">{movie.booking_url}</span>
                       {movie.booking_url.startsWith("http") && (
@@ -148,7 +148,7 @@ export default function MovieTable({
                         onClick={() => onCheckNow(movie.id)}
                         disabled={isChecking}
                         title="Check availability now"
-                        className="p-2 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/50 disabled:opacity-50"
+                        className="p-2 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 disabled:opacity-50"
                       >
                         <RefreshCw
                           className={`w-4 h-4 ${isChecking ? "animate-spin" : ""}`}
