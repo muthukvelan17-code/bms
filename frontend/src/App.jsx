@@ -169,7 +169,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex text-indigo-950 dark:text-purple-50">
+    <div className="min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -182,12 +182,12 @@ export default function App() {
       />
 
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="lg:hidden flex items-center justify-between px-4 py-3 bg-gradient-to-r from-indigo-700 via-purple-700 to-fuchsia-700 text-white shadow-md">
-          <span className="font-extrabold text-sm tracking-tight">Movie Booking Alert Studio</span>
+        <header className="lg:hidden flex items-center justify-between px-4 py-3 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+          <span className="font-bold text-sm">Movie Booking Alert System</span>
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
-            className="p-2 rounded-xl bg-white/15 hover:bg-white/25"
+            className="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
             aria-label="Open navigation"
           >
             <Menu className="w-5 h-5" />
@@ -245,17 +245,17 @@ export default function App() {
       />
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 max-w-sm flex items-start gap-2.5 px-4 py-3.5 rounded-2xl shadow-2xl border border-purple-300/60 dark:border-purple-500/40 bg-white/95 dark:bg-[#23144a]/95 backdrop-blur-xl text-sm animate-fadeSlideUp">
+        <div className="fixed bottom-5 right-5 z-50 max-w-sm flex items-start gap-2.5 px-4 py-3 rounded-xl shadow-lg border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-sm">
           {toast.type === "success" ? (
             <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
           ) : (
-            <AlertCircle className="w-4 h-4 text-orange-500 mt-0.5 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-rose-500 mt-0.5 shrink-0" />
           )}
-          <span className="flex-1 font-medium text-indigo-950 dark:text-purple-50">{toast.message}</span>
+          <span className="flex-1 text-slate-800 dark:text-slate-200">{toast.message}</span>
           <button
             type="button"
             onClick={() => setToast(null)}
-            className="text-purple-400 hover:text-purple-600"
+            className="text-slate-400 hover:text-slate-600"
           >
             <X className="w-4 h-4" />
           </button>

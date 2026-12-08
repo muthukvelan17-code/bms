@@ -131,68 +131,6 @@ def _normalize_bms_strip_date(day_str: str, month_str: str, ref_year: int) -> st
     return f"{year:04d}-{month_num:02d}-{day_num:02d}"
 
 
-def _normalize_phrase(text: str) -> str:
-    """Normalize punctuation and whitespace for reliable movie/theatre matching."""
-    return " ".join(re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).split())
-
-
-def _theatre_matches(theatre_filter: str | None, active_text: str) -> bool | None:
-    if not theatre_filter or not theatre_filter.strip():
-        return None
-    norm_haystack = _normalize_phrase(active_text)
-    norm_needle = _normalize_phrase(theatre_filter)
-    if not norm_needle:
-        return None
-    if norm_needle in norm_haystack:
-        return True
-    # Also support "PVR Cinemas, Chennai" matching "PVR Cinemas" when city is appended
-    if "," in theatre_filter:
-        primary_part = _normalize_phrase(theatre_filter.split(",", 1)[0])
-        if primary_part and primary_part in norm_haystack:
-            return True
-    return False
-
-
-def _movie_matches(target_movie: str | None, active_text: str) -> bool | None:
-    if not target_movie or not target_movie.strip():
-        return None
-    norm_haystack = _normalize_phrase(active_text)
-    norm_needle = _normalize_phrase(target_movie)
-    if not norm_needle:
-        return None
-    return norm_needle in norm_haystack
-
-
-def _extract_active_listing_text(visible_text: str) -> str:
-    """
-    Strip global site footer sections (e.g. 'Movies Now Showing', 'Top Cinemas in')
-    so footer links never cause false movie or theatre matches.
-    """
-    cut_markers = (
-        "Home Cinemas in ",
-        "Top Cinemas in ",
-        "Movies Now Showing",
-        "Upcoming Movies in ",
-        "Frequently Asked Questions",
-    )
-    end_idx = len(visible_text)
-    lower_text = visible_text.lower()
-    for marker in cut_markers:
-        idx = lower_text.find(marker.lower())
-        if idx != -1 and idx < end_idx:
-            end_idx = idx
-    return visible_text[:end_idx]
-
-
-def _extract_bms_pressed_date(soup: BeautifulSoup, ref_year: int) -> str | None:
-    for btn in soup.select('[role="button"][aria-pressed="true"]'):
-        btn_text = " ".join(btn.get_text(" ", strip=True).split())
-        match = BMS_STRIP_DATE_PATTERN.search(btn_text)
-        if match:
-            return _normalize_bms_strip_date(match.group(1), match.group(2), ref_year)
-    return None
-
-
 def _extract_dates_and_times(
     soup: BeautifulSoup, text: str, url: str = ""
 ) -> tuple[list[str], list[str]]:
@@ -270,11 +208,7 @@ def _extract_dates_and_times(
 
 
 def _detect_district_next_data(
-    soup: BeautifulSoup,
-    url: str = "",
-    theatre_filter: str | None = None,
-    target_movie: str | None = None,
-    target_date: str | None = None,
+    soup: BeautifulSoup, url: str = "", theatre_filter: str | None = None
 ) -> DetectionResult | None:
     """
     Parse District.in Next.js __NEXT_DATA__ JSON payload when present.
@@ -312,7 +246,6 @@ def _detect_district_next_data(
     dates: list[str] = []
     showtimes: list[str] = []
     cinema_names: list[str] = []
-    arranged_items: list[dict] = []
 
     for state_map in candidate_maps:
         for entry in state_map.values():
@@ -325,16 +258,12 @@ def _detect_district_next_data(
                 or ""
             )
             if cinema_label:
-                cinema_names.append(cinema_label)
+                cinema_names.append(cinema_label.lower())
 
             for d in entry.get("data", {}).get("sessionDates") or []:
                 d_str = str(d).strip()
                 if d_str and d_str not in dates:
                     dates.append(d_str)
-
-            for item in entry.get("arrangedSessions") or []:
-                if isinstance(item, dict):
-                    arranged_items.append(item)
 
             for sess in entry.get("pageData", {}).get("sessions") or []:
                 if not isinstance(sess, dict):
@@ -349,87 +278,10 @@ def _detect_district_next_data(
     dates = sorted(dates)[:15]
     showtimes = showtimes[:25]
 
-    matched_theatre = _theatre_matches(theatre_filter, " ".join(cinema_names))
-    clean_date = (target_date or "").strip()
-    clean_movie = (target_movie or "").strip()
-
-    if (clean_movie or clean_date) and theatre_filter and theatre_filter.strip() and matched_theatre is False:
-        return DetectionResult(
-            status=STATUS_CLOSED,
-            detected_dates=[],
-            detected_showtimes=[],
-            matched_theatre=False,
-            reason=f"Preferred theatre '{theatre_filter.strip()}' did not match this District listing.",
-        )
-
-    if clean_date and clean_date not in dates:
-        return DetectionResult(
-            status=STATUS_CLOSED,
-            detected_dates=dates,
-            detected_showtimes=[],
-            matched_theatre=matched_theatre,
-            reason=f"Bookings are not open yet for selected date {clean_date}.",
-        )
-
-    if clean_movie:
-        matched_times: list[str] = []
-        movie_found_on_page = False
-        movie_found_for_date = False
-
-        for item in arranged_items:
-            m_data = item.get("data", {})
-            m_name = m_data.get("name") or m_data.get("label") or ""
-            if not _movie_matches(clean_movie, m_name):
-                continue
-            movie_found_on_page = True
-            for sess in item.get("sessions") or []:
-                s_date = str(sess.get("showDate") or "").strip()
-                s_time = str(sess.get("showTimeText") or "").strip().upper()
-                if not clean_date or s_date == clean_date:
-                    movie_found_for_date = True
-                    if s_time and s_time not in matched_times:
-                        matched_times.append(s_time)
-
-        if clean_date and not movie_found_for_date:
-            return DetectionResult(
-                status=STATUS_CLOSED,
-                detected_dates=dates,
-                detected_showtimes=[],
-                matched_theatre=matched_theatre,
-                reason=f"Movie '{clean_movie}' does not have open sessions for {clean_date} yet.",
-            )
-        if not clean_date and not movie_found_on_page:
-            return DetectionResult(
-                status=STATUS_CLOSED,
-                detected_dates=dates,
-                detected_showtimes=[],
-                matched_theatre=matched_theatre,
-                reason=f"Movie '{clean_movie}' is not currently open at this theatre.",
-            )
-
-        return DetectionResult(
-            status=STATUS_OPEN,
-            detected_dates=[clean_date] if clean_date else dates,
-            detected_showtimes=matched_times or showtimes,
-            matched_theatre=matched_theatre,
-            reason=f"Bookings open for '{clean_movie}'" + (f" on {clean_date}." if clean_date else "."),
-        )
-
-    if clean_date:
-        date_times = []
-        for item in arranged_items:
-            for sess in item.get("sessions") or []:
-                if str(sess.get("showDate") or "").strip() == clean_date:
-                    s_time = str(sess.get("showTimeText") or "").strip().upper()
-                    if s_time and s_time not in date_times:
-                        date_times.append(s_time)
-        return DetectionResult(
-            status=STATUS_OPEN,
-            detected_dates=[clean_date],
-            detected_showtimes=date_times or showtimes,
-            matched_theatre=matched_theatre,
-            reason=f"Bookings open on District.in for {clean_date}.",
-        )
+    matched_theatre: bool | None = None
+    if theatre_filter and theatre_filter.strip():
+        needle = theatre_filter.strip().lower()
+        matched_theatre = any(needle in name for name in cinema_names)
 
     if dates or showtimes:
         return DetectionResult(
@@ -454,8 +306,6 @@ def detect_booking_status(
     status_code: int = 200,
     url: str = "",
     theatre_filter: str | None = None,
-    target_movie: str | None = None,
-    target_date: str | None = None,
 ) -> DetectionResult:
     """
     Analyze permitted HTML/page content to determine movie ticket booking availability.
@@ -506,11 +356,7 @@ def detect_booking_status(
 
     # District.in structured Next.js payload check
     district_result = _detect_district_next_data(
-        soup,
-        url=url,
-        theatre_filter=theatre_filter,
-        target_movie=target_movie,
-        target_date=target_date,
+        soup, url=url, theatre_filter=theatre_filter
     )
     if district_result is not None:
         return district_result
@@ -520,14 +366,14 @@ def detect_booking_status(
     for tag in visible_soup(["script", "style", "noscript"]):
         tag.decompose()
     visible_text = " ".join(visible_soup.get_text(" ", strip=True).split())
-    active_text = _extract_active_listing_text(visible_text)
-    lower_text = active_text.lower()
+    lower_text = visible_text.lower()
 
-    dates, showtimes = _extract_dates_and_times(soup, active_text, url=url)
-    pressed_date = _extract_bms_pressed_date(soup, _infer_reference_year(url))
+    dates, showtimes = _extract_dates_and_times(soup, visible_text, url=url)
 
-    # Preferred theatre check against active listing (excluding footer links)
-    matched_theatre = _theatre_matches(theatre_filter, active_text)
+    # Optional preferred theatre check
+    matched_theatre: bool | None = None
+    if theatre_filter and theatre_filter.strip():
+        matched_theatre = theatre_filter.strip().lower() in lower_text
 
     # Check explicit no-shows indicators
     if any(marker in lower_text for marker in NO_SHOWS_MARKERS) and not showtimes:
@@ -558,58 +404,22 @@ def detect_booking_status(
     # Booking is considered OPEN only when concrete showtimes/showtime elements exist,
     # OR an active booking CTA is present without closed/coming-soon markers.
     if showtimes or has_showtime_elements or (has_open_cta and not has_closed_marker):
-        clean_date = (target_date or "").strip()
-        clean_movie = (target_movie or "").strip()
-
-        # 1. Strict theatre requirement when specific movie or date monitoring is active
-        if (clean_movie or clean_date) and theatre_filter and theatre_filter.strip() and matched_theatre is False:
+        # If user specified a preferred theatre and showtimes exist ONLY for other theatres,
+        # we still record detected dates/times and note theatre match status.
+        if theatre_filter and theatre_filter.strip() and matched_theatre is False:
             return DetectionResult(
-                status=STATUS_CLOSED,
+                status=STATUS_OPEN,
                 detected_dates=dates,
-                detected_showtimes=[],
+                detected_showtimes=showtimes,
                 matched_theatre=False,
                 reason=(
-                    f"Bookings are not open for selected theatre '{theatre_filter.strip()}'."
+                    f"Bookings are open, though preferred theatre '{theatre_filter.strip()}' "
+                    "was not matched in the parsed listing."
                 ),
             )
-
-        # 2. Strict date requirement when target_date is configured
-        if clean_date:
-            if clean_date not in dates:
-                return DetectionResult(
-                    status=STATUS_CLOSED,
-                    detected_dates=dates,
-                    detected_showtimes=[],
-                    matched_theatre=matched_theatre,
-                    reason=f"Bookings are not open yet for selected date {clean_date}.",
-                )
-            if pressed_date and pressed_date != clean_date:
-                return DetectionResult(
-                    status=STATUS_CLOSED,
-                    detected_dates=dates,
-                    detected_showtimes=[],
-                    matched_theatre=matched_theatre,
-                    reason=(
-                        f"Selected date {clean_date} is not the active show date returned ({pressed_date})."
-                    ),
-                )
-
-        # 3. Strict movie requirement when target_movie is configured
-        if clean_movie:
-            if not _movie_matches(clean_movie, active_text):
-                return DetectionResult(
-                    status=STATUS_CLOSED,
-                    detected_dates=dates,
-                    detected_showtimes=[],
-                    matched_theatre=matched_theatre,
-                    reason=(
-                        f"Movie '{clean_movie}' is not open for booking at this theatre/date yet."
-                    ),
-                )
-
         return DetectionResult(
             status=STATUS_OPEN,
-            detected_dates=[clean_date] if clean_date else dates,
+            detected_dates=dates,
             detected_showtimes=showtimes,
             matched_theatre=matched_theatre,
             reason="Active showtimes or booking CTA detected.",
