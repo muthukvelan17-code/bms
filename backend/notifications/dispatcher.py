@@ -130,20 +130,37 @@ def format_email_content(
     detected_showtimes: list[str],
     is_new_dates_update: bool = False,
 ) -> tuple[str, str]:
-    """Format email subject and plain-text body."""
+    """Format email subject and plain-text body showing only newly opened dates."""
     prefix = "New Booking Dates Open" if is_new_dates_update else "Booking Open"
     subject = f"[{prefix}] {movie.movie_name} ({movie.city})"
+    date_label = "Newly Opened Dates" if is_new_dates_update else "Available Dates"
     body_lines = [
         f"Movie: {movie.movie_name}",
         f"City: {movie.city}",
         f"Preferred Theatre: {movie.theatre or 'Any'}",
-        f"Status: BOOKING OPEN",
-        f"Available Dates: {', '.join(detected_dates) if detected_dates else 'Check booking link'}",
+        "Status: BOOKING OPEN",
+        f"{date_label}: {', '.join(detected_dates) if detected_dates else 'Check booking link'}",
         f"Detected Showtimes: {', '.join(detected_showtimes) if detected_showtimes else 'Check booking link'}",
         "",
         f"Direct Booking URL: {movie.booking_url}",
     ]
     return subject, "\n".join(body_lines)
+
+
+def _get_dates_for_alert(movie: Movie, detected_dates: list[str]) -> list[str]:
+    """Return only newly opened dates not previously notified (respecting watch_after_date)."""
+    previously_notified = _extract_dates_from_signature(movie.last_notified_signature)
+    watch_after = (getattr(movie, "watch_after_date", None) or "").strip()
+    candidate_dates = sorted(
+        {
+            d.strip()
+            for d in detected_dates
+            if d and d.strip() and (not watch_after or d.strip() > watch_after)
+        }
+    )
+    if previously_notified:
+        return sorted(set(candidate_dates) - previously_notified)
+    return candidate_dates
 
 
 def dispatch_booking_notifications(
@@ -171,12 +188,13 @@ def dispatch_booking_notifications(
         return []
 
     settings = Settings.get_or_create()
+    dates_for_alert = _get_dates_for_alert(movie, detected_dates)
     results: list[dict] = []
     any_sent = False
 
     if pref in ("telegram", "both") and settings.telegram_enabled:
         msg_text = format_telegram_message(
-            movie, detected_dates, detected_showtimes, is_new_dates_update
+            movie, dates_for_alert, detected_showtimes, is_new_dates_update
         )
         ok, detail = send_telegram_notification(msg_text)
         delivery_status = "sent" if ok else "failed"
@@ -196,7 +214,7 @@ def dispatch_booking_notifications(
 
     if pref in ("email", "both") and settings.email_enabled:
         subject, body = format_email_content(
-            movie, detected_dates, detected_showtimes, is_new_dates_update
+            movie, dates_for_alert, detected_showtimes, is_new_dates_update
         )
         ok, detail = send_email_notification(subject, body)
         delivery_status = "sent" if ok else "failed"
@@ -214,13 +232,17 @@ def dispatch_booking_notifications(
             {"type": "email", "status": delivery_status, "detail": detail}
         )
 
-    # Record signature when at least one channel delivered, preventing duplicates.
+    # Record cumulative notified dates when at least one channel delivered.
     if any_sent:
         watch_after = (getattr(movie, "watch_after_date", None) or "").strip()
-        sig_dates = (
-            [d for d in detected_dates if d and d.strip() > watch_after]
-            if watch_after
-            else detected_dates
+        previously_notified = _extract_dates_from_signature(movie.last_notified_signature)
+        sig_dates = sorted(
+            previously_notified
+            | {
+                d.strip()
+                for d in detected_dates
+                if d and d.strip() and (not watch_after or d.strip() > watch_after)
+            }
         )
         movie.last_notified_status = new_status
         movie.last_notified_signature = build_availability_signature(

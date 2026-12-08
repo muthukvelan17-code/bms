@@ -132,6 +132,7 @@ def run_ci_monitor(
 
             should_notify = False
             dates_for_sig = detection.detected_dates
+            newly_added_dates: list[str] = []
 
             if detection.status == STATUS_OPEN:
                 if watch_after:
@@ -139,14 +140,17 @@ def run_ci_monitor(
                         {d.strip() for d in detection.detected_dates if d and d.strip() > watch_after}
                     )
                     if future_dates:
-                        dates_for_sig = future_dates
-                        new_sig = build_availability_signature(STATUS_OPEN, future_dates)
-                        if (set(future_dates) - prev_dates) and new_sig != prev_sig:
+                        dates_for_sig = sorted(prev_dates | set(future_dates))
+                        newly_added_dates = sorted(set(future_dates) - prev_dates)
+                        new_sig = build_availability_signature(STATUS_OPEN, dates_for_sig)
+                        if newly_added_dates and new_sig != prev_sig:
                             should_notify = True
                 else:
-                    new_sig = build_availability_signature(STATUS_OPEN, detection.detected_dates)
+                    dates_for_sig = sorted(prev_dates | set(detection.detected_dates))
+                    newly_added_dates = sorted(set(detection.detected_dates) - prev_dates)
+                    new_sig = build_availability_signature(STATUS_OPEN, dates_for_sig)
                     if prev_entry.get("last_notified_status") != STATUS_OPEN or (
-                        (set(detection.detected_dates) - prev_dates) and new_sig != prev_sig
+                        newly_added_dates and new_sig != prev_sig
                     ):
                         should_notify = True
 
@@ -154,6 +158,7 @@ def run_ci_monitor(
             email_detail = None
 
             if should_notify:
+                alert_dates = newly_added_dates if newly_added_dates else detection.detected_dates
                 subject = f"[Booking Open] {movie_name} ({city})"
                 body = "\n".join(
                     [
@@ -161,7 +166,7 @@ def run_ci_monitor(
                         f"City: {city}",
                         f"Theatre: {theatre or 'Any'}",
                         "Status: BOOKING OPEN",
-                        f"Newly Available Dates: {', '.join(dates_for_sig) if dates_for_sig else 'Check link'}",
+                        f"Newly Available Dates: {', '.join(alert_dates) if alert_dates else 'Check link'}",
                         f"Detected Showtimes: {', '.join(detection.detected_showtimes[:8]) if detection.detected_showtimes else 'Check link'}",
                         "",
                         f"Direct Booking Link: {url}",

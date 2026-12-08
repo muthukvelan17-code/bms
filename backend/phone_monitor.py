@@ -159,6 +159,7 @@ def check_once(
         prev_dates = set(prev_entry.get("notified_dates") or [])
         should_notify = False
         dates_to_record = detection.detected_dates
+        newly_added_dates: list[str] = []
 
         if detection.status == detector.STATUS_OPEN:
             if watch_after:
@@ -168,15 +169,16 @@ def check_once(
                 if future_dates and (set(future_dates) - prev_dates):
                     should_notify = True
                     dates_to_record = future_dates
+                    newly_added_dates = sorted(set(future_dates) - prev_dates)
             else:
-                if prev_entry.get("last_notified_status") != detector.STATUS_OPEN or (
-                    set(detection.detected_dates) - prev_dates
-                ):
+                newly_added_dates = sorted(set(detection.detected_dates) - prev_dates)
+                if prev_entry.get("last_notified_status") != detector.STATUS_OPEN or newly_added_dates:
                     should_notify = True
 
         notified = False
         detail = None
         if should_notify:
+            alert_dates = newly_added_dates if newly_added_dates else dates_to_record
             subject = f"[Booking Open] {movie_name} ({city})"
             body = "\n".join(
                 [
@@ -184,7 +186,7 @@ def check_once(
                     f"City: {city}",
                     f"Theatre: {theatre or 'Any'}",
                     "Status: BOOKING OPEN",
-                    f"Available Dates: {', '.join(dates_to_record) if dates_to_record else 'Check link'}",
+                    f"Newly Available Dates: {', '.join(alert_dates) if alert_dates else 'Check link'}",
                     f"Detected Showtimes: {', '.join(detection.detected_showtimes[:8]) if detection.detected_showtimes else 'Check link'}",
                     "",
                     f"Direct Booking Link: {url}",
