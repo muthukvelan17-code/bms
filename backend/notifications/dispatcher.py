@@ -112,7 +112,11 @@ def format_telegram_message(
     if detected_dates:
         lines.append(f"Available Dates: {', '.join(detected_dates[:6])}")
     if detected_showtimes:
-        lines.append(f"Showtimes: {', '.join(detected_showtimes[:6])}")
+        if any(": " in s for s in detected_showtimes):
+            lines.append("Showtimes:")
+            lines.extend(f"  - {entry}" for entry in detected_showtimes)
+        else:
+            lines.append(f"Showtimes: {', '.join(detected_showtimes)}")
 
     lines.extend([
         "",
@@ -145,16 +149,22 @@ def format_email_content(
     subject = f"[{prefix}] {movie.movie_name} ({movie.city})"
     date_label = "Newly Opened Dates" if is_new_dates_update else "Available Dates"
     formatted_dates = [format_date_short(d) for d in detected_dates if d]
+    has_named_shows = any(": " in s for s in detected_showtimes)
     body_lines = [
         f"Movie: {movie.movie_name}",
         f"City: {movie.city}",
         f"Preferred Theatre: {movie.theatre or 'Any'}",
         "Status: BOOKING OPEN",
         f"{date_label}: {', '.join(formatted_dates) if formatted_dates else 'Check booking link'}",
-        f"Detected Showtimes: {', '.join(detected_showtimes) if detected_showtimes else 'Check booking link'}",
-        "",
-        f"Direct Booking URL: {movie.booking_url}",
     ]
+    if has_named_shows:
+        body_lines.append("Detected Showtimes:")
+        body_lines.extend(f"  - {entry}" for entry in detected_showtimes)
+    else:
+        body_lines.append(
+            f"Detected Showtimes: {', '.join(detected_showtimes) if detected_showtimes else 'Check booking link'}"
+        )
+    body_lines.extend(["", f"Direct Booking URL: {movie.booking_url}"])
     return subject, "\n".join(body_lines)
 
 

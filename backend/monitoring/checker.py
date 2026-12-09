@@ -10,13 +10,15 @@ Provides reusable functions:
 from datetime import datetime, timezone
 import json
 import logging
+import re
 import threading
+from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 from flask import current_app
 from database.db import db
 from models import Movie, MonitoringHistory
 from notifications.dispatcher import dispatch_booking_notifications
 from .adapter import BookingDataAdapter, get_adapter_for_url
-from .detector import DetectionResult, STATUS_UNKNOWN, detect_booking_status
+from .detector import DetectionResult, STATUS_OPEN, STATUS_UNKNOWN, detect_booking_status
 
 logger = logging.getLogger(__name__)
 
@@ -30,6 +32,78 @@ def _get_movie_lock(movie_id: int) -> threading.Lock:
         if movie_id not in _MOVIE_LOCKS:
             _MOVIE_LOCKS[movie_id] = threading.Lock()
         return _MOVIE_LOCKS[movie_id]
+
+
+def build_date_url(url: str, target_iso_date: str) -> str | None:
+    """Build a date-specific BookMyShow or District URL for full-day showtime lookup."""
+    if not url or not target_iso_date or not re.fullmatch(r"20\d{2}-\d{2}-\d{2}", target_iso_date):
+        return None
+    parsed = urlparse(url)
+    host = (parsed.netloc or "").lower()
+    if "bookmyshow.com" in host:
+        compact_date = target_iso_date.replace("-", "")
+        new_path, count = re.subn(r"/20\d{6}(?=/|$)", f"/{compact_date}", parsed.path, count=1)
+        if count == 0:
+            return None
+        return urlunparse(parsed._replace(path=new_path))
+    if "district.in" in host:
+        query_items = [(k, v) for k, v in parse_qsl(parsed.query, keep_blank_values=True) if k.lower() != "fromdate"]
+        query_items.append(("fromdate", target_iso_date))
+        return urlunparse(parsed._replace(query=urlencode(query_items)))
+    return None
+
+
+_AM_TIME_RE = re.compile(r"\b(?:0?[1-9]|1[0-2]):[0-5]\d\s?AM\b", re.IGNORECASE)
+
+
+def enrich_full_day_showtimes(
+    url: str,
+    detection: DetectionResult,
+    adapter: BookingDataAdapter,
+    timeout: int = 15,
+    theatre_filter: str | None = None,
+) -> DetectionResult:
+    """
+    When today's page only has late PM shows left (no AM shows), inspect the nearest
+    future open date so full-day AM + PM shows with movie names are populated.
+    """
+    if detection.status != STATUS_OPEN or not url.lower().startswith(("http://", "https://")):
+        return detection
+    if any(_AM_TIME_RE.search(s) for s in detection.detected_showtimes):
+        return detection
+
+    today_iso = datetime.now().strftime("%Y-%m-%d")
+    future_dates = sorted(
+        d
+        for d in detection.detected_dates
+        if re.fullmatch(r"20\d{2}-\d{2}-\d{2}", d) and d > today_iso
+    )
+    if not future_dates:
+        return detection
+
+    next_url = build_date_url(url, future_dates[0])
+    if not next_url or next_url == url:
+        return detection
+
+    try:
+        future_res = adapter.fetch(next_url, timeout=timeout)
+        if not future_res.ok or not future_res.html:
+            return detection
+        future_det = detect_booking_status(
+            html_content=future_res.html,
+            status_code=future_res.status_code,
+            url=next_url,
+            theatre_filter=theatre_filter,
+        )
+        if future_det.detected_showtimes and (
+            any(_AM_TIME_RE.search(s) for s in future_det.detected_showtimes)
+            or len(future_det.detected_showtimes) > len(detection.detected_showtimes)
+        ):
+            detection.detected_showtimes = future_det.detected_showtimes
+    except Exception as exc:
+        logger.debug("Full-day showtime lookup skipped for %s: %s", next_url, exc)
+
+    return detection
 
 
 def save_monitoring_history(
@@ -111,6 +185,13 @@ def check_booking_availability(
                 html_content=fetch_res.html,
                 status_code=fetch_res.status_code,
                 url=movie.booking_url,
+                theatre_filter=movie.theatre,
+            )
+            detection = enrich_full_day_showtimes(
+                url=movie.booking_url,
+                detection=detection,
+                adapter=active_adapter,
+                timeout=timeout,
                 theatre_filter=movie.theatre,
             )
 

@@ -256,6 +256,15 @@ def extract_url_metadata(raw_url: str, fetch_live: bool = True) -> ExtractedUrlI
         url=url,
         theatre_filter=theatre or None,
     )
+    from monitoring.checker import enrich_full_day_showtimes
+
+    detection = enrich_full_day_showtimes(
+        url=url,
+        detection=detection,
+        adapter=adapter,
+        timeout=timeout,
+        theatre_filter=theatre or None,
+    )
 
     if detection.status != "ACCESS_BLOCKED" and fetch_res.status_code < 400:
         name, city, theatre = _enrich_from_html(

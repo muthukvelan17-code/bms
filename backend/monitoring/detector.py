@@ -102,6 +102,116 @@ MONTH_MAP = {
     "dec": 12,
 }
 
+_BMS_HEADER_END_TOKENS = {
+    "subtitles language",
+    "select show timings",
+}
+_BMS_FOOTER_START_TOKENS = {
+    "home",
+    "privacy policy",
+    "terms & conditions",
+    "movies now showing",
+    "top cinemas in",
+}
+_FORMAT_TOKEN_RE = re.compile(
+    r"^,\s*(?:2D|3D|4DX|IMAX|EPIQ|SCREENX|ICE|DOLBY|LASER|MX4D).*$",
+    re.IGNORECASE,
+)
+
+
+def _normalize_show_time(raw_time: str) -> str:
+    """Normalize showtime spacing/casing (e.g., '9:50 am' -> '09:50 AM')."""
+    compact = re.sub(r"\s+", "", (raw_time or "").strip().upper())
+    match = re.fullmatch(r"(0?[1-9]|1[0-2]):([0-5]\d)(AM|PM)", compact)
+    if not match:
+        return " ".join((raw_time or "").upper().split())
+    return f"{int(match.group(1)):02d}:{match.group(2)} {match.group(3)}"
+
+
+def _extract_bms_shows_with_names(soup: BeautifulSoup) -> list[str]:
+    """
+    Extract all BookMyShow movies/shows grouped with all AM & PM showtimes.
+
+    Returns strings like:
+      'Makkal Kaavalan (UA16+) (Tamil, 2D): 09:50 AM, 12:30 PM, 04:05 PM, 07:25 PM, 10:55 PM'
+    """
+    clean_soup = BeautifulSoup(str(soup), "html.parser")
+    for tag in clean_soup(["script", "style", "noscript"]):
+        tag.decompose()
+
+    sep = "||BMS_TOK||"
+    tokens = [
+        " ".join(tok.split())
+        for tok in clean_soup.get_text(sep, strip=True).split(sep)
+        if tok.strip()
+    ]
+    if not tokens:
+        return []
+
+    start_idx = 0
+    for idx, tok in enumerate(tokens):
+        if tok.lower() in _BMS_HEADER_END_TOKENS:
+            start_idx = idx + 1
+
+    end_idx = len(tokens)
+    for idx in range(start_idx, len(tokens)):
+        lower_tok = tokens[idx].lower()
+        if (
+            lower_tok == "home"
+            and idx + 1 < len(tokens)
+            and "cinema" in tokens[idx + 1].lower()
+        ):
+            end_idx = idx
+            break
+        if any(
+            lower_tok.startswith(prefix)
+            for prefix in _BMS_FOOTER_START_TOKENS
+            if prefix != "home"
+        ):
+            end_idx = idx
+            break
+
+    section = tokens[start_idx:end_idx]
+    shows: list[tuple[str, list[str]]] = []
+    label_index: dict[str, int] = {}
+    current_idx: int | None = None
+
+    for idx, tok in enumerate(section):
+        if idx >= 2 and _FORMAT_TOKEN_RE.match(tok):
+            movie_title = section[idx - 2].strip()
+            language = section[idx - 1].strip()
+            fmt = tok.lstrip(", ").strip()
+            if (
+                movie_title
+                and language
+                and fmt
+                and not TIME_PATTERN.fullmatch(movie_title)
+                and not TIME_PATTERN.fullmatch(language)
+                and movie_title.lower()
+                not in {
+                    "available",
+                    "fast filling",
+                    "lan",
+                    "subtitles language",
+                    "cancellation available",
+                }
+            ):
+                label = f"{movie_title} ({language}, {fmt})"
+                if label in label_index:
+                    current_idx = label_index[label]
+                else:
+                    current_idx = len(shows)
+                    label_index[label] = current_idx
+                    shows.append((label, []))
+            continue
+
+        if TIME_PATTERN.fullmatch(tok) and current_idx is not None:
+            norm_time = _normalize_show_time(tok)
+            if norm_time not in shows[current_idx][1]:
+                shows[current_idx][1].append(norm_time)
+
+    return [f"{label}: {', '.join(times)}" for label, times in shows if times]
+
 
 @dataclass
 class DetectionResult:
@@ -166,12 +276,16 @@ def _extract_dates_and_times(
         if val and val not in dates:
             dates.append(val)
 
-    for el in soup.select("[data-showtime], .showtime-pill, .showtime"):
-        val = (el.get("data-showtime") or el.get_text(" ", strip=True) or "").strip()
-        for match in TIME_PATTERN.findall(val):
-            normalized = match.upper()
-            if normalized not in showtimes:
-                showtimes.append(normalized)
+    named_shows = _extract_bms_shows_with_names(soup)
+    if named_shows:
+        showtimes.extend(named_shows)
+    else:
+        for el in soup.select("[data-showtime], .showtime-pill, .showtime"):
+            val = (el.get("data-showtime") or el.get_text(" ", strip=True) or "").strip()
+            for match in TIME_PATTERN.findall(val):
+                normalized = match.upper()
+                if normalized not in showtimes:
+                    showtimes.append(normalized)
 
     # 2. Check JSON-LD Event / ScreeningEvent schemas if present
     for script in soup.find_all("script", type="application/ld+json"):
@@ -199,12 +313,13 @@ def _extract_dates_and_times(
             if normalized not in dates:
                 dates.append(normalized)
 
-    for match in TIME_PATTERN.findall(text):
-        normalized = " ".join(match.upper().split())
-        if normalized not in showtimes:
-            showtimes.append(normalized)
+    if not named_shows:
+        for match in TIME_PATTERN.findall(text):
+            normalized = " ".join(match.upper().split())
+            if normalized not in showtimes:
+                showtimes.append(normalized)
 
-    return dates[:15], showtimes[:25]
+    return dates[:15], showtimes
 
 
 def _detect_district_next_data(
@@ -244,7 +359,9 @@ def _detect_district_next_data(
         return None
 
     dates: list[str] = []
-    showtimes: list[str] = []
+    fallback_times: list[str] = []
+    arranged_groups: list[tuple[str, list[str]]] = []
+    arranged_index: dict[str, int] = {}
     cinema_names: list[str] = []
 
     for state_map in candidate_maps:
@@ -265,6 +382,50 @@ def _detect_district_next_data(
                 if d_str and d_str not in dates:
                     dates.append(d_str)
 
+            for group in entry.get("arrangedSessions") or []:
+                if not isinstance(group, dict):
+                    continue
+                g_data = group.get("data") or {}
+                raw_name = str(g_data.get("name") or g_data.get("label") or "").strip()
+                censor = str(g_data.get("censor") or "").strip()
+                lang = str(g_data.get("lang") or "").strip()
+                fmts = g_data.get("scrnFmt") or []
+                fmt_str = (
+                    ", ".join(str(f).strip() for f in fmts if str(f).strip())
+                    if isinstance(fmts, list)
+                    else str(fmts).strip()
+                )
+                title_part = f"{raw_name} ({censor})" if raw_name and censor else raw_name
+                meta_parts = [p for p in (lang, fmt_str) if p]
+                label = (
+                    f"{title_part} ({', '.join(meta_parts)})"
+                    if title_part and meta_parts
+                    else title_part
+                )
+
+                group_times: list[str] = []
+                for sess in group.get("sessions") or []:
+                    if not isinstance(sess, dict):
+                        continue
+                    s_date = str(sess.get("showDate") or "").strip()
+                    if s_date and s_date not in dates:
+                        dates.append(s_date)
+                    s_time_raw = str(sess.get("showTimeText") or "").strip()
+                    if s_time_raw:
+                        s_time = _normalize_show_time(s_time_raw)
+                        if s_time not in group_times:
+                            group_times.append(s_time)
+
+                if label and group_times:
+                    if label in arranged_index:
+                        existing_times = arranged_groups[arranged_index[label]][1]
+                        for t in group_times:
+                            if t not in existing_times:
+                                existing_times.append(t)
+                    else:
+                        arranged_index[label] = len(arranged_groups)
+                        arranged_groups.append((label, group_times))
+
             for sess in entry.get("pageData", {}).get("sessions") or []:
                 if not isinstance(sess, dict):
                     continue
@@ -272,11 +433,15 @@ def _detect_district_next_data(
                 if s_date and s_date not in dates:
                     dates.append(s_date)
                 s_time = str(sess.get("showTimeText") or "").strip().upper()
-                if s_time and s_time not in showtimes:
-                    showtimes.append(s_time)
+                if s_time and s_time not in fallback_times:
+                    fallback_times.append(s_time)
 
     dates = sorted(dates)[:15]
-    showtimes = showtimes[:25]
+    showtimes = (
+        [f"{label}: {', '.join(times)}" for label, times in arranged_groups]
+        if arranged_groups
+        else fallback_times
+    )
 
     matched_theatre: bool | None = None
     if theatre_filter and theatre_filter.strip():

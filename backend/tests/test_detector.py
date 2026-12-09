@@ -149,3 +149,120 @@ def test_detect_district_next_data_dates_and_sessions():
     assert result.detected_dates == ["2026-12-07", "2026-12-08", "2026-12-12"]
     assert result.detected_showtimes == ["10:30 PM"]
     assert result.matched_theatre is True
+
+
+def test_detect_bookmyshow_extracts_all_am_pm_shows_with_names():
+    html = """
+    <html><body>
+      <div>SUBTITLES LANGUAGE</div>
+      <div>Cancellation Available</div>
+      <div>
+        <div><span>Makkal Kaavalan (UA16+)</span><span>Tamil</span><span>, 2D</span></div>
+        <div><span>09:50 AM</span><span>12:30 PM</span><span>07:25 PM</span><span>10:55 PM</span></div>
+      </div>
+      <div>
+        <div><span>Hello Kadhal (UA16+)</span><span>Tamil</span><span>, 2D</span></div>
+        <div><span>10:05 AM</span><span>ENG</span><span>04:00 PM</span><span>ENG</span></div>
+      </div>
+      <div><span>Home</span><span>Cinemas in Chennai</span></div>
+    </body></html>
+    """
+    result = detect_booking_status(
+        html,
+        status_code=200,
+        url="https://in.bookmyshow.com/cinemas/CHEN/pvr-palazzo/buytickets/PVPZ/20261210",
+    )
+    assert result.status == STATUS_OPEN
+    assert result.detected_showtimes == [
+        "Makkal Kaavalan (UA16+) (Tamil, 2D): 09:50 AM, 12:30 PM, 07:25 PM, 10:55 PM",
+        "Hello Kadhal (UA16+) (Tamil, 2D): 10:05 AM, 04:00 PM",
+    ]
+
+
+def test_detect_district_arranged_sessions_groups_show_names_and_times():
+    html = """
+    <html><body>
+      <script id="__NEXT_DATA__" type="application/json">
+      {
+        "props": {
+          "pageProps": {
+            "initialState": {
+              "movies": {
+                "cinemaSessions": {
+                  "48912026-12-10": {
+                    "meta": {"cinema": {"name": "Vettri Theatres"}},
+                    "data": {"sessionDates": ["2026-12-09", "2026-12-10"]},
+                    "arrangedSessions": [
+                      {
+                        "data": {"name": "Train", "censor": "UA16+", "lang": "Tamil", "scrnFmt": ["2D"]},
+                        "sessions": [
+                          {"showDate": "2026-12-10", "showTimeText": "10:30 AM"},
+                          {"showDate": "2026-12-10", "showTimeText": "10:20 PM"}
+                        ]
+                      },
+                      {
+                        "data": {"name": "Makkal Kaavalan", "censor": "UA16+", "lang": "Tamil", "scrnFmt": ["2D"]},
+                        "sessions": [
+                          {"showDate": "2026-12-10", "showTimeText": "11:30 AM"},
+                          {"showDate": "2026-12-10", "showTimeText": "07:00 PM"}
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+      </script>
+    </body></html>
+    """
+    result = detect_booking_status(
+        html,
+        status_code=200,
+        url="https://www.district.in/movies/vettri-theatres-rgb-laser-chrompet-chennai-CD4891",
+    )
+    assert result.status == STATUS_OPEN
+    assert result.detected_dates == ["2026-12-09", "2026-12-10"]
+    assert result.detected_showtimes == [
+        "Train (UA16+) (Tamil, 2D): 10:30 AM, 10:20 PM",
+        "Makkal Kaavalan (UA16+) (Tamil, 2D): 11:30 AM, 07:00 PM",
+    ]
+
+
+def test_enrich_full_day_showtimes_fetches_future_open_date_when_only_pm_left():
+    from monitoring.adapter import AdapterResponse, BookingDataAdapter
+    from monitoring.checker import DetectionResult, build_date_url, enrich_full_day_showtimes
+
+    bms_url = "https://in.bookmyshow.com/cinemas/CHEN/pvr-palazzo/buytickets/PVPZ/20261207"
+    future_url = build_date_url(bms_url, "2099-12-10")
+    assert future_url == "https://in.bookmyshow.com/cinemas/CHEN/pvr-palazzo/buytickets/PVPZ/20991210"
+
+    district_url = "https://www.district.in/movies/vettri-theatres-rgb-laser-chrompet-chennai-CD4891"
+    assert build_date_url(district_url, "2099-12-10") == (
+        "https://www.district.in/movies/vettri-theatres-rgb-laser-chrompet-chennai-CD4891?fromdate=2099-12-10"
+    )
+
+    class FutureStubAdapter(BookingDataAdapter):
+        def fetch(self, url: str, timeout: int = 15) -> AdapterResponse:
+            assert url == future_url
+            html = """
+            <html><body>
+              <div>SUBTITLES LANGUAGE</div>
+              <div><span>Makkal Kaavalan (UA16+)</span><span>Tamil</span><span>, 2D</span></div>
+              <div><span>09:50 AM</span><span>10:55 PM</span></div>
+              <div><span>Home</span><span>Cinemas in Chennai</span></div>
+            </body></html>
+            """
+            return AdapterResponse(ok=True, status_code=200, html=html, source="test")
+
+    initial = DetectionResult(
+        status=STATUS_OPEN,
+        detected_dates=["2026-12-09", "2099-12-10"],
+        detected_showtimes=["Train (UA16+) (Tamil, 2D): 10:55 PM"],
+    )
+    enriched = enrich_full_day_showtimes(bms_url, initial, FutureStubAdapter())
+    assert enriched.detected_showtimes == [
+        "Makkal Kaavalan (UA16+) (Tamil, 2D): 09:50 AM, 10:55 PM"
+    ]

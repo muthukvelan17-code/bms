@@ -106,7 +106,7 @@ export default function MovieTable({
                     )}
                   </td>
 
-                  <td className="px-4 py-4 max-w-[260px]">
+                  <td className="px-4 py-4 min-w-[250px] max-w-[380px]">
                     {movie.detected_dates?.length ? (
                       <div className="flex flex-wrap gap-1">
                         {movie.detected_dates.map((d) => (
@@ -122,13 +122,39 @@ export default function MovieTable({
                       <span className="text-xs text-slate-400">—</span>
                     )}
                     {movie.detected_showtimes?.length > 0 && (
-                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 truncate">
-                        {movie.detected_showtimes.slice(0, 3).join(", ")}
-                        {movie.detected_showtimes.length > 3 ? "…" : ""}
-                      </p>
+                      <div className="mt-2 space-y-1.5">
+                        {movie.detected_showtimes.some(
+                          (s) => s.includes(": ") && !/^(0?[1-9]|1[0-2]):[0-5]\d/.test(s)
+                        ) ? (
+                          movie.detected_showtimes.map((entry, idx) => {
+                            const sepIdx = entry.indexOf(": ");
+                            const showTitle = sepIdx !== -1 ? entry.slice(0, sepIdx) : "";
+                            const showTimes = sepIdx !== -1 ? entry.slice(sepIdx + 2) : entry;
+                            return (
+                              <div
+                                key={`${idx}-${showTitle || showTimes}`}
+                                className="rounded-lg bg-red-50/60 dark:bg-slate-800/70 border border-red-100 dark:border-slate-700 px-2.5 py-1.5 text-xs"
+                              >
+                                {showTitle && (
+                                  <div className="font-semibold text-slate-800 dark:text-slate-100 leading-snug">
+                                    {showTitle}
+                                  </div>
+                                )}
+                                <div className="text-slate-600 dark:text-slate-300 leading-relaxed mt-0.5">
+                                  {showTimes}
+                                </div>
+                              </div>
+                            );
+                          })
+                        ) : (
+                          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                            {movie.detected_showtimes.join(", ")}
+                          </p>
+                        )}
+                      </div>
                     )}
                     {movie.watch_after_date && (
-                      <p className="mt-1 text-[11px] font-medium text-indigo-600 dark:text-indigo-400">
+                      <p className="mt-1.5 text-[11px] font-medium text-red-600 dark:text-red-400">
                         Alerting after: {movie.watch_after_date}
                       </p>
                     )}

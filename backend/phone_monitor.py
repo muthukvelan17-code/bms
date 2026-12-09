@@ -189,6 +189,11 @@ def check_once(
             alert_dates = newly_added_dates if newly_added_dates else dates_to_record
             formatted_dates = [_format_date_short(d) for d in alert_dates if d]
             subject = f"[Booking Open] {movie_name} ({city})"
+            showtimes_block = (
+                ["Detected Showtimes:", *(f"  - {entry}" for entry in detection.detected_showtimes)]
+                if detection.detected_showtimes
+                else ["Detected Showtimes: Check link"]
+            )
             body = "\n".join(
                 [
                     f"Movie / Cinema: {movie_name}",
@@ -196,7 +201,7 @@ def check_once(
                     f"Theatre: {theatre or 'Any'}",
                     "Status: BOOKING OPEN",
                     f"Newly Available Dates: {', '.join(formatted_dates) if formatted_dates else 'Check link'}",
-                    f"Detected Showtimes: {', '.join(detection.detected_showtimes[:8]) if detection.detected_showtimes else 'Check link'}",
+                    *showtimes_block,
                     "",
                     f"Direct Booking Link: {url}",
                 ]

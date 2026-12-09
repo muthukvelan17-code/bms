@@ -222,9 +222,13 @@ export default function MovieFormModal({
                 </p>
               )}
               {preview.detected_showtimes?.length > 0 && (
-                <p className="text-slate-500 dark:text-slate-400 truncate">
-                  Showtimes: {preview.detected_showtimes.slice(0, 5).join(", ")}
-                </p>
+                <div className="text-slate-600 dark:text-slate-300 space-y-1">
+                  {preview.detected_showtimes.map((entry, idx) => (
+                    <p key={idx} className="leading-snug">
+                      {entry}
+                    </p>
+                  ))}
+                </div>
               )}
             </div>
           )}
