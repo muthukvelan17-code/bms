@@ -4,7 +4,7 @@ const STATUS_STYLES = {
   BOOKING_OPEN: {
     label: "BOOKING OPEN",
     classes:
-      "bg-emerald-500/20 text-emerald-300 border-emerald-400/60 shadow-[0_0_12px_rgba(34,197,94,0.3)]",
+      "bg-emerald-500/20 text-emerald-300 border-emerald-400/60 shadow-[0_0_10px_rgba(34,197,94,0.28)]",
     dot: "bg-emerald-400 shadow-[0_0_6px_#4ade80]",
   },
   BOOKING_CLOSED: {
@@ -22,7 +22,7 @@ const STATUS_STYLES = {
   ACCESS_BLOCKED: {
     label: "ACCESS BLOCKED",
     classes:
-      "bg-amber-950/75 text-amber-300 border-amber-500/45",
+      "bg-amber-950/80 text-amber-300 border-amber-400/50",
     dot: "bg-amber-400",
   },
   UNKNOWN: {

@@ -44,11 +44,11 @@ export default function HistoryPage({ movies }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-extrabold tracking-tight text-emerald-50 doom-text-glow">
+          <h2 className="text-2xl font-extrabold tracking-tight text-amber-50 gold-text-glow">
             Monitoring History &amp; Alerts
           </h2>
-          <p className="text-sm text-emerald-200/70">
-            Automatically retains the latest 20 entries; older telemetry is purged automatically.
+          <p className="text-sm text-amber-100/75">
+            Automatically retains the latest 20 entries; older entries are deleted automatically.
           </p>
         </div>
 
@@ -56,9 +56,9 @@ export default function HistoryPage({ movies }) {
           <select
             value={selectedMovieId}
             onChange={(e) => setSelectedMovieId(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-emerald-500/35 bg-[#040c08]/90 text-emerald-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            className="px-3.5 py-2 rounded-xl border border-amber-400/35 bg-[#0a0702]/80 text-amber-100 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
           >
-            <option value="">All Targets</option>
+            <option value="">All Movies</option>
             {movies.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.movie_name} ({m.city})
@@ -69,7 +69,7 @@ export default function HistoryPage({ movies }) {
           <button
             type="button"
             onClick={loadLogs}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border border-emerald-400/45 bg-[#031009]/30 text-emerald-300 hover:bg-emerald-500/15"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border border-amber-400/45 bg-[#0d0902]/45 text-amber-200 hover:bg-amber-400/15"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -86,14 +86,14 @@ export default function HistoryPage({ movies }) {
         </div>
       </div>
 
-      <div className="inline-flex p-1 rounded-xl bg-[#031009]/30 border border-emerald-400/35">
+      <div className="inline-flex p-1 rounded-xl bg-[#0b0802]/45 border border-amber-400/35">
         <button
           type="button"
           onClick={() => setView("checks")}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
             view === "checks"
-              ? "doom-btn-primary"
-              : "text-emerald-200/75 hover:text-emerald-100"
+              ? "gold-btn-primary"
+              : "text-amber-200/75 hover:text-amber-100"
           }`}
         >
           <HistoryIcon className="w-4 h-4" />
@@ -104,8 +104,8 @@ export default function HistoryPage({ movies }) {
           onClick={() => setView("notifications")}
           className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
             view === "notifications"
-              ? "doom-btn-primary"
-              : "text-emerald-200/75 hover:text-emerald-100"
+              ? "gold-btn-primary"
+              : "text-amber-200/75 hover:text-amber-100"
           }`}
         >
           <Bell className="w-4 h-4" />
@@ -114,33 +114,33 @@ export default function HistoryPage({ movies }) {
       </div>
 
       {view === "checks" ? (
-        <div className="doom-panel rounded-2xl overflow-hidden">
+        <div className="gold-panel rounded-2xl overflow-hidden">
           {!history.length ? (
-            <div className="p-10 text-center text-sm text-emerald-200/65">
+            <div className="p-10 text-center text-sm text-amber-200/70">
               No monitoring checks recorded yet.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-emerald-400/40 bg-emerald-950/35 text-xs font-bold uppercase tracking-widest text-emerald-300">
+                  <tr className="border-b border-amber-400/40 bg-amber-950/40 text-xs font-bold uppercase tracking-widest text-amber-300">
                     <th className="px-5 py-3.5">Checked At</th>
-                    <th className="px-4 py-3.5">Theatre / Target</th>
+                    <th className="px-4 py-3.5">Theatre / Movie</th>
                     <th className="px-4 py-3.5">Previous Status</th>
                     <th className="px-4 py-3.5">Current Status</th>
                     <th className="px-4 py-3.5">Detected Dates / Errors</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-emerald-500/15">
+                <tbody className="divide-y divide-amber-400/15">
                   {history.map((item) => (
-                    <tr key={item.id} className="hover:bg-emerald-500/[0.06] transition-colors">
-                      <td className="px-5 py-3.5 whitespace-nowrap text-xs text-emerald-200/70">
+                    <tr key={item.id} className="hover:bg-amber-400/[0.06] transition-colors">
+                      <td className="px-5 py-3.5 whitespace-nowrap text-xs text-amber-100/75">
                         {formatTimestamp(item.checked_at)}
                       </td>
-                      <td className="px-4 py-3.5 font-semibold text-emerald-50">
+                      <td className="px-4 py-3.5 font-semibold text-amber-50">
                         {item.movie_name || `Movie #${item.movie_id}`}
                         {item.city && (
-                          <span className="ml-1.5 text-xs font-normal text-emerald-300/70">
+                          <span className="ml-1.5 text-xs font-normal text-amber-200/75">
                             ({item.city})
                           </span>
                         )}
@@ -149,7 +149,7 @@ export default function HistoryPage({ movies }) {
                         {item.previous_status ? (
                           <StatusBadge status={item.previous_status} />
                         ) : (
-                          <span className="text-xs text-emerald-500/50">—</span>
+                          <span className="text-xs text-amber-400/50">—</span>
                         )}
                       </td>
                       <td className="px-4 py-3.5">
@@ -168,7 +168,7 @@ export default function HistoryPage({ movies }) {
                           </p>
                         ) : (
                           !item.detected_dates?.length && (
-                            <span className="text-xs text-emerald-500/50">No errors</span>
+                            <span className="text-xs text-amber-400/50">No errors</span>
                           )
                         )}
                       </td>
@@ -180,21 +180,21 @@ export default function HistoryPage({ movies }) {
           )}
         </div>
       ) : (
-        <div className="doom-panel rounded-2xl overflow-hidden">
+        <div className="gold-panel rounded-2xl overflow-hidden">
           {!notifications.length ? (
-            <div className="p-10 text-center text-sm text-emerald-200/65">
-              No notifications have been triggered yet. Alerts strike once when booking opens.
+            <div className="p-10 text-center text-sm text-amber-200/70">
+              No notifications have been triggered yet. Alerts fire once when booking opens.
             </div>
           ) : (
-            <div className="divide-y divide-emerald-500/20">
+            <div className="divide-y divide-amber-400/20">
               {notifications.map((n) => (
                 <div key={n.id} className="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-emerald-50">
+                      <span className="font-semibold text-sm text-amber-50">
                         {n.movie_name || `Movie #${n.movie_id}`}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold uppercase bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold uppercase bg-amber-400/15 border border-amber-400/45 text-amber-300">
                         {n.notification_type}
                       </span>
                       <span
@@ -207,11 +207,11 @@ export default function HistoryPage({ movies }) {
                         {n.delivery_status}
                       </span>
                     </div>
-                    <pre className="whitespace-pre-wrap text-xs text-emerald-100/85 bg-[#030906]/90 p-3 rounded-xl border border-emerald-500/25">
+                    <pre className="whitespace-pre-wrap text-xs text-amber-50/90 bg-[#080602]/60 p-3 rounded-xl border border-amber-400/25">
                       {n.message}
                     </pre>
                   </div>
-                  <div className="text-xs text-emerald-300/70 whitespace-nowrap">
+                  <div className="text-xs text-amber-200/75 whitespace-nowrap">
                     {formatTimestamp(n.sent_at)}
                   </div>
                 </div>

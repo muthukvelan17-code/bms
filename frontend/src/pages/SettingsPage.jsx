@@ -77,7 +77,7 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
     try {
       const res = await api.uploadBackdrop(file);
       onSettingsSaved(res.settings);
-      onToast("success", "Custom Doctor Doom trailer backdrop applied!");
+      onToast("success", "Custom backdrop applied!");
     } catch (err) {
       onToast("error", err.message || "Failed to upload backdrop image.");
     } finally {
@@ -90,7 +90,7 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
     try {
       const res = await api.deleteBackdrop();
       onSettingsSaved(res.settings);
-      onToast("success", "Restored built-in Doomsday artwork.");
+      onToast("success", "Restored default golden hero backdrop.");
     } catch (err) {
       onToast("error", err.message || "Failed to reset backdrop.");
     } finally {
@@ -101,23 +101,23 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h2 className="text-2xl font-extrabold tracking-tight text-emerald-50 doom-text-glow">
+        <h2 className="text-2xl font-extrabold tracking-tight text-amber-50 gold-text-glow">
           Notification &amp; Scheduler Settings
         </h2>
-        <p className="text-sm text-emerald-200/70">
-          Configure pulse scan frequency and alert channels. Credentials stay secured on the backend.
+        <p className="text-sm text-amber-100/75">
+          Configure check frequency and notification channels. Credentials stay securely on the backend.
         </p>
       </div>
 
       <form
         onSubmit={handleSave}
-        className="doom-panel border-t-2 border-t-emerald-400/80 rounded-2xl p-6 space-y-6"
+        className="gold-panel border-t-2 border-t-amber-400/85 rounded-2xl p-6 space-y-6"
       >
         <div>
-          <label className="block text-sm font-semibold text-emerald-100 mb-1">
+          <label className="block text-sm font-semibold text-amber-100 mb-1">
             Monitoring Check Interval (Minutes)
           </label>
-          <p className="text-xs text-emerald-200/65 mb-2">
+          <p className="text-xs text-amber-100/70 mb-2">
             Recommended: 5 minutes or higher to check target pages responsibly without excessive load.
           </p>
           <input
@@ -128,19 +128,19 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
             onChange={(e) =>
               setForm({ ...form, check_interval: Number(e.target.value) })
             }
-            className="w-40 px-3.5 py-2 rounded-xl border border-emerald-500/35 bg-[#030906]/90 text-emerald-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            className="w-40 px-3.5 py-2 rounded-xl border border-amber-400/40 bg-[#080602]/50 text-amber-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
           />
         </div>
 
-        <div className="border-t border-emerald-500/20 pt-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#031009]/30 border border-emerald-400/30">
+        <div className="border-t border-amber-400/20 pt-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#0b0802]/40 border border-amber-400/30">
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-sm text-emerald-100">
+                <span className="font-semibold text-sm text-amber-100">
                   Telegram Notifications
                 </span>
                 {settings?.telegram_configured ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-300">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Configured in .env
                   </span>
                 ) : (
@@ -149,10 +149,10 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
                   </span>
                 )}
               </div>
-              <p className="text-xs text-emerald-200/65 mt-1">
-                Set <code className="px-1 rounded bg-emerald-950/90 border border-emerald-500/30 text-emerald-300">TELEGRAM_BOT_TOKEN</code> and{" "}
-                <code className="px-1 rounded bg-emerald-950/90 border border-emerald-500/30 text-emerald-300">TELEGRAM_CHAT_ID</code> in{" "}
-                <code className="px-1 rounded bg-emerald-950/90 border border-emerald-500/30 text-emerald-300">backend/.env</code>.
+              <p className="text-xs text-amber-100/70 mt-1">
+                Set <code className="px-1 rounded bg-amber-950/80 border border-amber-400/30 text-amber-300">TELEGRAM_BOT_TOKEN</code> and{" "}
+                <code className="px-1 rounded bg-amber-950/80 border border-amber-400/30 text-amber-300">TELEGRAM_CHAT_ID</code> in{" "}
+                <code className="px-1 rounded bg-amber-950/80 border border-amber-400/30 text-amber-300">backend/.env</code>.
               </p>
             </div>
 
@@ -161,47 +161,47 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
                 type="button"
                 onClick={() => handleTest("telegram")}
                 disabled={testingChannel === "telegram"}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/15"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-400/40 text-amber-200 hover:bg-amber-400/15"
               >
                 <Send className="w-3.5 h-3.5" />
                 {testingChannel === "telegram" ? "Sending..." : "Test"}
               </button>
 
-              <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-emerald-100">
+              <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-amber-100">
                 <input
                   type="checkbox"
                   checked={form.telegram_enabled}
                   onChange={(e) =>
                     setForm({ ...form, telegram_enabled: e.target.checked })
                   }
-                  className="rounded border-emerald-500/50 bg-[#030906] text-emerald-500 focus:ring-emerald-400"
+                  className="rounded border-amber-400/55 bg-[#080602] text-amber-400 focus:ring-amber-300"
                 />
                 Enabled
               </label>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#031009]/30 border border-emerald-400/30">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#0b0802]/40 border border-amber-400/30">
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-sm text-emerald-100">
+                <span className="font-semibold text-sm text-amber-100">
                   Email Notifications (SMTP)
                 </span>
                 {settings?.email_configured ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-400">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-300">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Configured in .env
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-xs font-medium text-emerald-200/60">
+                  <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-200/60">
                     Optional — not configured
                   </span>
                 )}
               </div>
-              <p className="text-xs text-emerald-200/65 mt-1">
-                Configure <code className="px-1 rounded bg-emerald-950/90 border border-emerald-500/30 text-emerald-300">SMTP_HOST</code>,{" "}
-                <code className="px-1 rounded bg-emerald-950/90 border border-emerald-500/30 text-emerald-300">EMAIL_FROM</code>, and{" "}
-                <code className="px-1 rounded bg-emerald-950/90 border border-emerald-500/30 text-emerald-300">EMAIL_TO</code> in{" "}
-                <code className="px-1 rounded bg-emerald-950/90 border border-emerald-500/30 text-emerald-300">backend/.env</code>.
+              <p className="text-xs text-amber-100/70 mt-1">
+                Configure <code className="px-1 rounded bg-amber-950/80 border border-amber-400/30 text-amber-300">SMTP_HOST</code>,{" "}
+                <code className="px-1 rounded bg-amber-950/80 border border-amber-400/30 text-amber-300">EMAIL_FROM</code>, and{" "}
+                <code className="px-1 rounded bg-amber-950/80 border border-amber-400/30 text-amber-300">EMAIL_TO</code> in{" "}
+                <code className="px-1 rounded bg-amber-950/80 border border-amber-400/30 text-amber-300">backend/.env</code>.
               </p>
             </div>
 
@@ -210,20 +210,20 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
                 type="button"
                 onClick={() => handleTest("email")}
                 disabled={testingChannel === "email"}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/15"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-amber-400/40 text-amber-200 hover:bg-amber-400/15"
               >
                 <Send className="w-3.5 h-3.5" />
                 {testingChannel === "email" ? "Sending..." : "Test"}
               </button>
 
-              <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-emerald-100">
+              <label className="inline-flex items-center gap-2 cursor-pointer text-sm font-medium text-amber-100">
                 <input
                   type="checkbox"
                   checked={form.email_enabled}
                   onChange={(e) =>
                     setForm({ ...form, email_enabled: e.target.checked })
                   }
-                  className="rounded border-emerald-500/50 bg-[#030906] text-emerald-500 focus:ring-emerald-400"
+                  className="rounded border-amber-400/55 bg-[#080602] text-amber-400 focus:ring-amber-300"
                 />
                 Enabled
               </label>
@@ -231,16 +231,16 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between pt-4 border-t border-emerald-500/20">
-          <p className="inline-flex items-center gap-1.5 text-xs text-emerald-200/65">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+        <div className="flex items-center justify-between pt-4 border-t border-amber-400/20">
+          <p className="inline-flex items-center gap-1.5 text-xs text-amber-100/70">
+            <ShieldCheck className="w-4 h-4 text-amber-300" />
             Tokens and passwords are never exposed to the browser.
           </p>
 
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold doom-btn-primary disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold gold-btn-primary disabled:opacity-60"
           >
             <Save className="w-4 h-4" />
             {saving ? "Saving..." : "Save Settings"}
@@ -250,14 +250,14 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
 
       <form
         onSubmit={handleSaveAppPassword}
-        className="doom-panel border-t-2 border-t-emerald-400/80 rounded-2xl p-6 space-y-4"
+        className="gold-panel border-t-2 border-t-amber-400/85 rounded-2xl p-6 space-y-4"
       >
         <div>
-          <h3 className="text-base font-semibold text-emerald-100">
+          <h3 className="text-base font-semibold text-amber-100">
             Set Gmail SMTP App Password (Write-Only)
           </h3>
-          <p className="text-xs text-emerald-200/65 mt-1">
-            Saves directly into <code className="px-1 rounded bg-emerald-950/90 border border-emerald-500/30 text-emerald-300">backend/.env</code> and is never shown back in the UI.
+          <p className="text-xs text-amber-100/70 mt-1">
+            Saves directly into <code className="px-1 rounded bg-amber-950/80 border border-amber-400/30 text-amber-300">backend/.env</code> and is never shown back in the UI.
           </p>
         </div>
 
@@ -267,12 +267,12 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
             value={smtpPassword}
             onChange={(e) => setSmtpPassword(e.target.value)}
             placeholder="Paste 16-character Gmail App Password"
-            className="flex-1 px-3.5 py-2 rounded-xl border border-emerald-500/35 bg-[#030906]/90 text-emerald-50 placeholder-emerald-200/40 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            className="flex-1 px-3.5 py-2 rounded-xl border border-amber-400/40 bg-[#080602]/50 text-amber-50 placeholder-amber-200/50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
           />
           <button
             type="submit"
             disabled={savingCreds}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-bold doom-btn-primary disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-bold gold-btn-primary disabled:opacity-60"
           >
             <Save className="w-4 h-4" />
             {savingCreds ? "Saving..." : "Save App Password"}
@@ -280,21 +280,21 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
         </div>
       </form>
 
-      <div className="doom-panel border-t-2 border-t-emerald-400/80 rounded-2xl p-6 space-y-4">
+      <div className="gold-panel border-t-2 border-t-amber-400/85 rounded-2xl p-6 space-y-4">
         <div>
-          <h3 className="text-base font-semibold text-emerald-100 flex items-center gap-2">
-            <ImageIcon className="w-4 h-4 text-emerald-400" />
-            Custom Doctor Doom Trailer Backdrop
+          <h3 className="text-base font-semibold text-amber-100 flex items-center gap-2">
+            <ImageIcon className="w-4 h-4 text-amber-300" />
+            Custom Background Image
           </h3>
-          <p className="text-xs text-emerald-200/65 mt-1">
-            Upload an exact screenshot or high-res wallpaper from the <em>Avengers: Doomsday</em> trailer (PNG, JPG, or WEBP) to display it as your main control-room background.
+          <p className="text-xs text-amber-100/70 mt-1">
+            Upload any custom PNG, JPG, or WEBP background image, or keep the default golden lightning hero backdrop.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold doom-btn-primary cursor-pointer">
+          <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold gold-btn-primary cursor-pointer">
             <ImageIcon className="w-4 h-4" />
-            {uploadingBackdrop ? "Applying..." : "Upload Trailer Image"}
+            {uploadingBackdrop ? "Applying..." : "Upload Background"}
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"
@@ -312,7 +312,7 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
               className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-rose-500/40 bg-rose-950/60 text-rose-200 hover:bg-rose-900/70"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              Revert to Built-in Artwork
+              Revert to Default Backdrop
             </button>
           )}
         </div>

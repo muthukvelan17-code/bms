@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Menu, CheckCircle2, AlertCircle, X } from "lucide-react";
 import { api } from "./api/client";
 import Sidebar from "./components/Sidebar";
-import DoomsdayBackdrop from "./components/DoomsdayBackdrop";
+import GoldenBackdrop from "./components/GoldenBackdrop";
 import MovieFormModal from "./components/MovieFormModal";
 import DashboardPage from "./pages/DashboardPage";
 import HistoryPage from "./pages/HistoryPage";
@@ -170,8 +170,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex relative doomsday-backdrop text-emerald-50 overflow-x-hidden">
-      <DoomsdayBackdrop backdropUrl={settings?.custom_backdrop_url || ""} />
+    <div className="min-h-screen flex relative gold-backdrop text-amber-50 overflow-x-hidden">
+      <GoldenBackdrop backdropUrl={settings?.custom_backdrop_url || ""} />
 
       <Sidebar
         activeTab={activeTab}
@@ -185,14 +185,14 @@ export default function App() {
       />
 
       <div className="relative z-10 flex-1 flex flex-col min-w-0">
-        <header className="lg:hidden flex items-center justify-between px-4 py-3 bg-[#06100b]/95 border-b border-emerald-500/35 text-emerald-100 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
-          <span className="font-bold text-sm tracking-wider uppercase text-emerald-300 doom-text-glow">
-            DOOMSDAY // Ticket Monitor
+        <header className="lg:hidden flex items-center justify-between px-4 py-3 bg-[#0a0803]/95 border-b border-amber-400/35 text-amber-100 shadow-[0_0_20px_rgba(245,158,11,0.2)]">
+          <span className="font-bold text-sm tracking-wider uppercase text-amber-300 gold-text-glow">
+            AURUM // Ticket Monitor
           </span>
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
-            className="p-2 rounded-lg text-emerald-300 hover:bg-emerald-500/20 border border-emerald-500/30"
+            className="p-2 rounded-lg text-amber-300 hover:bg-amber-500/20 border border-amber-400/35"
             aria-label="Open navigation"
           >
             <Menu className="w-5 h-5" />
@@ -250,17 +250,17 @@ export default function App() {
       />
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 max-w-sm flex items-start gap-2.5 px-4 py-3 rounded-xl doom-panel-strong text-sm">
+        <div className="fixed bottom-5 right-5 z-50 max-w-sm flex items-start gap-2.5 px-4 py-3 rounded-xl gold-panel-strong text-sm">
           {toast.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-amber-300 mt-0.5 shrink-0" />
           ) : (
             <AlertCircle className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />
           )}
-          <span className="flex-1 text-emerald-50">{toast.message}</span>
+          <span className="flex-1 text-amber-50">{toast.message}</span>
           <button
             type="button"
             onClick={() => setToast(null)}
-            className="text-emerald-400/70 hover:text-emerald-200"
+            className="text-amber-300/70 hover:text-amber-200"
           >
             <X className="w-4 h-4" />
           </button>
