@@ -245,7 +245,7 @@ export default function DoomsdayBackdrop({ backdropUrl = "" }) {
           src={activeSrc}
           alt=""
           onError={() => setImgFailed(true)}
-          className="absolute inset-0 w-full h-full object-cover object-[50%_4%] opacity-100 contrast-115 saturate-115 brightness-95"
+          className="absolute inset-0 w-full h-full object-cover object-[50%_4%] opacity-100 contrast-115 saturate-115 brightness-100"
         />
       )}
 
