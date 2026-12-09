@@ -117,6 +117,25 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+
+  uploadBackdrop: async (file) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const response = await fetch(`${API_BASE}/settings/backdrop`, {
+      method: "POST",
+      body: formData,
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.error || `Upload failed (${response.status})`);
+    }
+    return data;
+  },
+
+  deleteBackdrop: () =>
+    request("/settings/backdrop", {
+      method: "DELETE",
+    }),
 };
 
 export function formatTimestamp(isoString) {

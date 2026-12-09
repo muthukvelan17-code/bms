@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Send, CheckCircle2, AlertTriangle, ShieldCheck, Save } from "lucide-react";
+import { Send, CheckCircle2, AlertTriangle, ShieldCheck, Save, Image as ImageIcon, Trash2 } from "lucide-react";
 import { api } from "../api/client";
 
 export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
@@ -12,6 +12,7 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
   const [testingChannel, setTestingChannel] = useState(null);
   const [smtpPassword, setSmtpPassword] = useState("");
   const [savingCreds, setSavingCreds] = useState(false);
+  const [uploadingBackdrop, setUploadingBackdrop] = useState(false);
 
   useEffect(() => {
     if (settings) {
@@ -65,6 +66,35 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
       onToast("error", err.message || "Failed to save App Password.");
     } finally {
       setSavingCreds(false);
+    }
+  };
+
+  const handleBackdropUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setUploadingBackdrop(true);
+    try {
+      const res = await api.uploadBackdrop(file);
+      onSettingsSaved(res.settings);
+      onToast("success", "Custom Doctor Doom trailer backdrop applied!");
+    } catch (err) {
+      onToast("error", err.message || "Failed to upload backdrop image.");
+    } finally {
+      setUploadingBackdrop(false);
+    }
+  };
+
+  const handleBackdropReset = async () => {
+    setUploadingBackdrop(true);
+    try {
+      const res = await api.deleteBackdrop();
+      onSettingsSaved(res.settings);
+      onToast("success", "Restored built-in Doomsday artwork.");
+    } catch (err) {
+      onToast("error", err.message || "Failed to reset backdrop.");
+    } finally {
+      setUploadingBackdrop(false);
     }
   };
 
@@ -249,6 +279,44 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
           </button>
         </div>
       </form>
+
+      <div className="doom-panel border-t-2 border-t-emerald-400/80 rounded-2xl p-6 space-y-4">
+        <div>
+          <h3 className="text-base font-semibold text-emerald-100 flex items-center gap-2">
+            <ImageIcon className="w-4 h-4 text-emerald-400" />
+            Custom Doctor Doom Trailer Backdrop
+          </h3>
+          <p className="text-xs text-emerald-200/65 mt-1">
+            Upload an exact screenshot or high-res wallpaper from the <em>Avengers: Doomsday</em> trailer (PNG, JPG, or WEBP) to display it as your main control-room background.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold doom-btn-primary cursor-pointer">
+            <ImageIcon className="w-4 h-4" />
+            {uploadingBackdrop ? "Applying..." : "Upload Trailer Image"}
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              onChange={handleBackdropUpload}
+              disabled={uploadingBackdrop}
+              className="hidden"
+            />
+          </label>
+
+          {settings?.custom_backdrop_url && (
+            <button
+              type="button"
+              onClick={handleBackdropReset}
+              disabled={uploadingBackdrop}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-rose-500/40 bg-rose-950/60 text-rose-200 hover:bg-rose-900/70"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              Revert to Built-in Artwork
+            </button>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

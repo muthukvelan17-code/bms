@@ -1,7 +1,8 @@
 """Settings and test-notification endpoints (secrets never leave the backend)."""
 
 from pathlib import Path
-from flask import Blueprint, current_app, jsonify, request
+import time
+from flask import Blueprint, current_app, jsonify, request, send_file
 from database.db import db
 from models import Settings
 from monitoring.scheduler import reschedule_monitor_job
@@ -28,6 +29,15 @@ def _upsert_env_var(env_path: Path, key: str, value: str) -> None:
     env_path.write_text("\n".join(new_lines) + "\n", encoding="utf-8")
 
 
+def _find_custom_backdrop() -> Path | None:
+    inst_dir = Path(current_app.instance_path)
+    for ext in ("png", "jpg", "jpeg", "webp"):
+        candidate = inst_dir / f"custom_doom_backdrop.{ext}"
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def _build_settings_payload(settings: Settings) -> dict:
     cfg = current_app.config
     telegram_configured = bool(
@@ -39,6 +49,12 @@ def _build_settings_payload(settings: Settings) -> dict:
         and (cfg.get("EMAIL_FROM") or cfg.get("SMTP_USERNAME") or "").strip()
         and (cfg.get("EMAIL_TO") or "").strip()
     )
+    backdrop_file = _find_custom_backdrop()
+    backdrop_url = (
+        f"/api/settings/backdrop?v={int(backdrop_file.stat().st_mtime)}"
+        if backdrop_file
+        else ""
+    )
     data = settings.to_dict()
     data.update(
         {
@@ -46,6 +62,7 @@ def _build_settings_payload(settings: Settings) -> dict:
             "email_configured": email_configured,
             "allow_mock_urls": bool(cfg.get("ALLOW_MOCK_URLS", True)),
             "adapter_mode": cfg.get("MONITORING_ADAPTER", "auto"),
+            "custom_backdrop_url": backdrop_url,
         }
     )
     return data
@@ -153,3 +170,67 @@ def save_email_credentials():
         default_interval=current_app.config.get("DEFAULT_CHECK_INTERVAL_MINUTES", 5)
     )
     return jsonify({"saved": True, "settings": _build_settings_payload(settings)})
+
+
+@settings_bp.get("/backdrop")
+def get_custom_backdrop():
+    """Serve the user-uploaded trailer frame/wallpaper if present."""
+    backdrop = _find_custom_backdrop()
+    if not backdrop:
+        return jsonify({"error": "No custom backdrop uploaded."}), 404
+    return send_file(backdrop, max_age=0)
+
+
+@settings_bp.post("/backdrop")
+@require_api_key_if_configured
+def upload_custom_backdrop():
+    """Save an authentic trailer screenshot/wallpaper (PNG/JPG/WEBP) for the Doomsday backdrop."""
+    upload = request.files.get("file")
+    if not upload or not upload.filename:
+        return jsonify({"error": "Please select an image file (PNG, JPG, or WEBP)."}), 400
+
+    ext = upload.filename.rsplit(".", 1)[-1].lower() if "." in upload.filename else ""
+    if ext not in {"png", "jpg", "jpeg", "webp"}:
+        return jsonify({"error": "Unsupported format. Use PNG, JPG, or WEBP."}), 400
+
+    raw = upload.read(10 * 1024 * 1024 + 1)
+    if len(raw) > 10 * 1024 * 1024:
+        return jsonify({"error": "Image file is too large (max 10 MB)."}), 400
+    if not raw:
+        return jsonify({"error": "Uploaded file is empty."}), 400
+
+    inst_dir = Path(current_app.instance_path)
+    inst_dir.mkdir(parents=True, exist_ok=True)
+    for old_ext in ("png", "jpg", "jpeg", "webp"):
+        old_file = inst_dir / f"custom_doom_backdrop.{old_ext}"
+        if old_file.exists():
+            old_file.unlink()
+
+    target = inst_dir / f"custom_doom_backdrop.{ext}"
+    target.write_bytes(raw)
+    target.touch()
+    # Bump mtime cleanly if overwriting inside same second
+    now = time.time()
+    import os
+    os.utime(target, (now, now))
+
+    settings = Settings.get_or_create(
+        default_interval=current_app.config.get("DEFAULT_CHECK_INTERVAL_MINUTES", 5)
+    )
+    return jsonify({"saved": True, "settings": _build_settings_payload(settings)})
+
+
+@settings_bp.delete("/backdrop")
+@require_api_key_if_configured
+def delete_custom_backdrop():
+    """Remove any custom trailer backdrop and revert to the built-in Doomsday artwork."""
+    inst_dir = Path(current_app.instance_path)
+    for ext in ("png", "jpg", "jpeg", "webp"):
+        candidate = inst_dir / f"custom_doom_backdrop.{ext}"
+        if candidate.exists():
+            candidate.unlink()
+
+    settings = Settings.get_or_create(
+        default_interval=current_app.config.get("DEFAULT_CHECK_INTERVAL_MINUTES", 5)
+    )
+    return jsonify({"deleted": True, "settings": _build_settings_payload(settings)})
