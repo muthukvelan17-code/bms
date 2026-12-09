@@ -39,29 +39,29 @@ export default function MovieTable({
 }) {
   if (!movies.length) {
     return (
-      <div className="bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-800 rounded-2xl p-10 text-center">
-        <p className="text-base font-semibold text-slate-800 dark:text-slate-200">
-          No movies match your current view
+      <div className="doom-panel rounded-2xl p-10 text-center">
+        <p className="text-base font-semibold text-emerald-100">
+          No targets match your current filter
         </p>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Click “Add Movie” to start monitoring a BookMyShow URL or test with a{" "}
-          <code className="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">
+        <p className="mt-1 text-sm text-emerald-200/65">
+          Click “Add Target” to monitor a BookMyShow / District URL or test with{" "}
+          <code className="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/35 text-emerald-300">
             mock://closed
-          </code>{" "}
-          fixture.
+          </code>
+          .
         </p>
       </div>
     );
   }
 
   return (
-    <div className="bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
-      <div className="bg-red-600 px-4 py-2.5 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-white">
-        <span>Monitored Theatres &amp; Shows ({movies.length})</span>
-        <span className="hidden sm:inline opacity-90">Status • Checked • Actions</span>
+    <div className="doom-panel rounded-2xl overflow-hidden">
+      <div className="bg-gradient-to-r from-[#06180e]/95 via-[#092716]/95 to-[#06180e]/95 border-b border-emerald-500/40 px-4 py-2.5 flex items-center justify-between text-xs font-bold uppercase tracking-widest text-emerald-300">
+        <span className="doom-text-glow">Monitored Theatres &amp; Shows ({movies.length})</span>
+        <span className="hidden sm:inline text-emerald-400/75">Status • Scanned • Controls</span>
       </div>
 
-      <div className="divide-y divide-red-100/80 dark:divide-slate-800">
+      <div className="divide-y divide-emerald-500/20">
         {movies.map((movie) => {
           const isChecking = checkingId === movie.id;
           const hasNamedShows = movie.detected_showtimes?.some(
@@ -74,7 +74,7 @@ export default function MovieTable({
           return (
             <div
               key={movie.id}
-              className="px-4 py-2.5 hover:bg-rose-50/30 dark:hover:bg-slate-800/30 transition-colors"
+              className="px-4 py-2.5 hover:bg-emerald-500/[0.06] transition-colors"
             >
               {/* Compact top bar: Theatre name + dates on left, status + time + actions on right */}
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -85,26 +85,26 @@ export default function MovieTable({
                       target="_blank"
                       rel="noreferrer"
                       title={movie.booking_url}
-                      className="inline-flex items-center gap-1 text-sm font-bold text-slate-900 dark:text-white hover:text-red-600 dark:hover:text-red-400 transition-colors"
+                      className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-50 hover:text-emerald-300 transition-colors"
                     >
                       <span className="truncate max-w-[320px] sm:max-w-md">
                         {movie.movie_name}
                       </span>
-                      <ExternalLink className="w-3.5 h-3.5 text-red-500 shrink-0" />
+                      <ExternalLink className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     </a>
                   ) : (
-                    <span className="text-sm font-bold text-slate-900 dark:text-white">
+                    <span className="text-sm font-bold text-emerald-50">
                       {movie.movie_name}
                     </span>
                   )}
 
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-950/80 border border-emerald-500/30 text-emerald-200/90">
                     {movie.city}
                     {showDifferentTheatre ? ` • ${movie.theatre}` : ""}
                   </span>
 
                   {!movie.is_monitoring && (
-                    <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+                    <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-amber-950/80 text-amber-300 border border-amber-500/45">
                       Paused
                     </span>
                   )}
@@ -114,7 +114,7 @@ export default function MovieTable({
                       {movie.detected_dates.map((d) => (
                         <span
                           key={d}
-                          className="px-1.5 py-0.5 rounded text-[11px] font-medium bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800"
+                          className="px-1.5 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40"
                         >
                           {d}
                         </span>
@@ -123,7 +123,7 @@ export default function MovieTable({
                   )}
 
                   {movie.watch_after_date && (
-                    <span className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                    <span className="text-[11px] font-medium text-emerald-400/85">
                       After: {movie.watch_after_date}
                     </span>
                   )}
@@ -132,7 +132,7 @@ export default function MovieTable({
                 <div className="flex items-center gap-2 shrink-0">
                   <StatusBadge status={movie.current_status} />
 
-                  <span className="hidden md:inline text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                  <span className="hidden md:inline text-[11px] text-emerald-200/60 whitespace-nowrap">
                     {formatTimestamp(movie.last_checked)}
                   </span>
 
@@ -142,7 +142,7 @@ export default function MovieTable({
                       onClick={() => onCheckNow(movie.id)}
                       disabled={isChecking}
                       title="Check availability now"
-                      className="p-1.5 rounded-lg text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 disabled:opacity-50"
+                      className="p-1.5 rounded-lg text-emerald-400 hover:bg-emerald-500/15 hover:shadow-[0_0_10px_rgba(34,197,94,0.3)] disabled:opacity-50 transition-all"
                     >
                       <RefreshCw
                         className={`w-3.5 h-3.5 ${isChecking ? "animate-spin" : ""}`}
@@ -153,12 +153,12 @@ export default function MovieTable({
                       type="button"
                       onClick={() => onToggleMonitoring(movie)}
                       title={movie.is_monitoring ? "Pause monitoring" : "Resume monitoring"}
-                      className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      className="p-1.5 rounded-lg text-emerald-200/75 hover:bg-emerald-500/15 hover:text-emerald-200 transition-colors"
                     >
                       {movie.is_monitoring ? (
                         <Pause className="w-3.5 h-3.5" />
                       ) : (
-                        <Play className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <Play className="w-3.5 h-3.5 text-emerald-400" />
                       )}
                     </button>
 
@@ -166,7 +166,7 @@ export default function MovieTable({
                       type="button"
                       onClick={() => onEdit(movie)}
                       title="Edit movie"
-                      className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                      className="p-1.5 rounded-lg text-emerald-200/75 hover:bg-emerald-500/15 hover:text-emerald-200 transition-colors"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -175,7 +175,7 @@ export default function MovieTable({
                       type="button"
                       onClick={() => onDelete(movie)}
                       title="Delete movie"
-                      className="p-1.5 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50"
+                      className="p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 transition-colors"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -185,7 +185,7 @@ export default function MovieTable({
 
               {/* Error banner if check failed/blocked */}
               {movie.last_error && (
-                <p className="mt-1 flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400">
+                <p className="mt-1 flex items-center gap-1 text-xs text-amber-300">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                   <span className="truncate">{movie.last_error}</span>
                 </p>
@@ -200,28 +200,28 @@ export default function MovieTable({
                       return (
                         <div
                           key={`${idx}-${parsed.title || parsed.times}`}
-                          className="shrink-0 rounded-lg bg-rose-50/75 dark:bg-slate-800/80 border border-red-100 dark:border-slate-700 px-2.5 py-1.5"
+                          className="shrink-0 rounded-lg bg-[#030b07]/90 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.1)] px-2.5 py-1.5 hover:border-emerald-400/60 transition-colors"
                         >
                           <div className="flex items-center gap-1.5 whitespace-nowrap">
                             {parsed.title && (
-                              <span className="text-xs font-semibold text-slate-900 dark:text-white leading-tight">
+                              <span className="text-xs font-semibold text-emerald-100 leading-tight">
                                 {parsed.title}
                               </span>
                             )}
                             {parsed.meta && (
-                              <span className="px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-700 text-[10px] font-medium text-red-700 dark:text-red-300 leading-none">
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-950/90 border border-emerald-500/40 text-[10px] font-semibold text-emerald-300 leading-none">
                                 {parsed.meta}
                               </span>
                             )}
                           </div>
-                          <div className="mt-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap leading-tight">
+                          <div className="mt-0.5 text-[11px] font-medium text-emerald-300/85 whitespace-nowrap leading-tight">
                             {parsed.times}
                           </div>
                         </div>
                       );
                     })
                   ) : (
-                    <div className="rounded-lg bg-rose-50/75 dark:bg-slate-800/80 border border-red-100 dark:border-slate-700 px-2.5 py-1 text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                    <div className="rounded-lg bg-[#030b07]/90 border border-emerald-500/30 px-2.5 py-1 text-xs text-emerald-200 whitespace-nowrap">
                       {movie.detected_showtimes.join(" • ")}
                     </div>
                   )}

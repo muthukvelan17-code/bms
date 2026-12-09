@@ -59,14 +59,18 @@ export default function DashboardPage({
   }, [movies, search, statusFilter, cityFilter]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Availability Dashboard
+          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 mb-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-[10px] font-bold tracking-widest uppercase text-emerald-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#4ade80] animate-pulse" />
+            Latverian Control Grid
+          </div>
+          <h2 className="text-2xl font-extrabold tracking-tight text-emerald-50 doom-text-glow">
+            Doomsday Command Dashboard
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Track BookMyShow movie ticket openings responsibly and get instant one-time alerts.
+          <p className="text-sm text-emerald-200/70">
+            Track BookMyShow &amp; District ticket openings in real time with instant alert strikes.
           </p>
         </div>
 
@@ -75,19 +79,19 @@ export default function DashboardPage({
             type="button"
             onClick={onCheckAll}
             disabled={checkingAll || !movies.length}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium border border-red-200 dark:border-red-900/60 bg-white dark:bg-slate-900 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/40 disabled:opacity-50 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-emerald-500/45 bg-[#06150d]/90 text-emerald-300 hover:bg-emerald-500/15 hover:border-emerald-400 hover:shadow-[0_0_16px_rgba(34,197,94,0.28)] disabled:opacity-50 transition-all"
           >
             <RefreshCw className={`w-4 h-4 ${checkingAll ? "animate-spin" : ""}`} />
-            {checkingAll ? "Checking..." : "Check All Now"}
+            {checkingAll ? "Scanning..." : "Scan All Now"}
           </button>
 
           <button
             type="button"
             onClick={onOpenAddModal}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 text-white shadow-sm transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-bold doom-btn-primary"
           >
             <Plus className="w-4 h-4" />
-            Add Movie
+            Add Target
           </button>
         </div>
       </div>
@@ -96,23 +100,23 @@ export default function DashboardPage({
 
       <form
         onSubmit={handleQuickSubmit}
-        className="bg-white dark:bg-slate-900 border border-red-200 dark:border-red-900/60 rounded-2xl p-4 shadow-sm space-y-2.5"
+        className="doom-panel rounded-2xl p-4 space-y-2.5"
       >
         <div className="flex flex-col sm:flex-row gap-2.5">
           <div className="relative flex-1">
-            <Sparkles className="w-4 h-4 text-red-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Sparkles className="w-4 h-4 text-emerald-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={quickUrl}
               onChange={(e) => setQuickUrl(e.target.value)}
-              placeholder="Paste any BookMyShow or District.in URL to auto-detect details & start monitoring..."
-              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-red-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+              placeholder="Paste any BookMyShow or District.in URL to auto-detect details & deploy monitor..."
+              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-emerald-500/35 bg-[#030906]/90 text-emerald-50 placeholder-emerald-200/40 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400"
             />
           </div>
           <button
             type="submit"
             disabled={quickAdding || !quickUrl.trim()}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white shadow-sm whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold doom-btn-primary disabled:opacity-50 whitespace-nowrap"
           >
             {quickAdding ? (
               <>
@@ -122,31 +126,31 @@ export default function DashboardPage({
             ) : (
               <>
                 <Plus className="w-4 h-4" />
-                Auto-Add & Monitor
+                Auto-Add &amp; Monitor
               </>
             )}
           </button>
         </div>
-        <label className="inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400 cursor-pointer">
+        <label className="inline-flex items-center gap-2 text-xs text-emerald-200/75 cursor-pointer">
           <input
             type="checkbox"
             checked={watchFutureOnly}
             onChange={(e) => setWatchFutureOnly(e.target.checked)}
-            className="rounded border-red-300 text-red-600 focus:ring-red-500"
+            className="rounded border-emerald-500/50 bg-[#030906] text-emerald-500 focus:ring-emerald-400"
           />
           If booking is already open for current dates, notify only when future dates open
         </label>
       </form>
 
-      <div className="bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row gap-3">
+      <div className="doom-panel rounded-2xl p-3.5 flex flex-col md:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-red-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-emerald-400/80 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by movie, city, theatre, or URL..."
-            className="w-full pl-10 pr-3.5 py-2 rounded-xl border border-red-100 dark:border-slate-700 bg-rose-50/30 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+            placeholder="Search by theatre, movie, city, or URL..."
+            className="w-full pl-10 pr-3.5 py-2 rounded-xl border border-emerald-500/30 bg-[#030906]/90 text-emerald-50 placeholder-emerald-200/40 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
           />
         </div>
 
@@ -154,7 +158,7 @@ export default function DashboardPage({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-red-100 dark:border-slate-700 bg-rose-50/30 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="px-3.5 py-2 rounded-xl border border-emerald-500/30 bg-[#030906]/95 text-emerald-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
           >
             <option value="ALL">All Statuses</option>
             <option value="BOOKING_OPEN">Booking Open</option>
@@ -167,7 +171,7 @@ export default function DashboardPage({
           <select
             value={cityFilter}
             onChange={(e) => setCityFilter(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-red-100 dark:border-slate-700 bg-rose-50/30 dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+            className="px-3.5 py-2 rounded-xl border border-emerald-500/30 bg-[#030906]/95 text-emerald-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
           >
             <option value="ALL">All Cities</option>
             {cities.map((c) => (

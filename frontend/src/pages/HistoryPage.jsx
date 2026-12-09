@@ -44,11 +44,11 @@ export default function HistoryPage({ movies }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Monitoring History & Alerts
+          <h2 className="text-2xl font-extrabold tracking-tight text-emerald-50 doom-text-glow">
+            Monitoring History &amp; Alerts
           </h2>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
-            Automatically retains the latest 20 entries; older entries are deleted automatically.
+          <p className="text-sm text-emerald-200/70">
+            Automatically retains the latest 20 entries; older telemetry is purged automatically.
           </p>
         </div>
 
@@ -56,9 +56,9 @@ export default function HistoryPage({ movies }) {
           <select
             value={selectedMovieId}
             onChange={(e) => setSelectedMovieId(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="px-3.5 py-2 rounded-xl border border-emerald-500/35 bg-[#040c08]/90 text-emerald-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
           >
-            <option value="">All Movies</option>
+            <option value="">All Targets</option>
             {movies.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.movie_name} ({m.city})
@@ -69,7 +69,7 @@ export default function HistoryPage({ movies }) {
           <button
             type="button"
             onClick={loadLogs}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border border-red-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border border-emerald-500/40 bg-[#05120b]/90 text-emerald-300 hover:bg-emerald-500/15"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -78,7 +78,7 @@ export default function HistoryPage({ movies }) {
           <button
             type="button"
             onClick={handleClearCurrentTab}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium bg-red-600 hover:bg-red-700 text-white shadow-sm"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold bg-rose-900/80 hover:bg-rose-800 border border-rose-500/40 text-rose-100 shadow-sm"
           >
             <Trash2 className="w-4 h-4" />
             Clear All
@@ -86,14 +86,14 @@ export default function HistoryPage({ movies }) {
         </div>
       </div>
 
-      <div className="inline-flex p-1 rounded-xl bg-red-100/80 dark:bg-slate-800/80">
+      <div className="inline-flex p-1 rounded-xl bg-[#05120b]/90 border border-emerald-500/30">
         <button
           type="button"
           onClick={() => setView("checks")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
             view === "checks"
-              ? "bg-red-600 text-white shadow-sm"
-              : "text-red-800 dark:text-slate-400"
+              ? "doom-btn-primary"
+              : "text-emerald-200/75 hover:text-emerald-100"
           }`}
         >
           <HistoryIcon className="w-4 h-4" />
@@ -102,10 +102,10 @@ export default function HistoryPage({ movies }) {
         <button
           type="button"
           onClick={() => setView("notifications")}
-          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${
             view === "notifications"
-              ? "bg-red-600 text-white shadow-sm"
-              : "text-red-800 dark:text-slate-400"
+              ? "doom-btn-primary"
+              : "text-emerald-200/75 hover:text-emerald-100"
           }`}
         >
           <Bell className="w-4 h-4" />
@@ -114,33 +114,33 @@ export default function HistoryPage({ movies }) {
       </div>
 
       {view === "checks" ? (
-        <div className="bg-white dark:bg-slate-900 border border-red-100 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <div className="doom-panel rounded-2xl overflow-hidden">
           {!history.length ? (
-            <div className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
+            <div className="p-10 text-center text-sm text-emerald-200/65">
               No monitoring checks recorded yet.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-red-100 dark:border-slate-800 bg-red-600 text-xs font-semibold uppercase tracking-wider text-white">
+                  <tr className="border-b border-emerald-500/35 bg-gradient-to-r from-[#06180e]/95 via-[#092716]/95 to-[#06180e]/95 text-xs font-bold uppercase tracking-widest text-emerald-300">
                     <th className="px-5 py-3.5">Checked At</th>
-                    <th className="px-4 py-3.5">Movie</th>
+                    <th className="px-4 py-3.5">Theatre / Target</th>
                     <th className="px-4 py-3.5">Previous Status</th>
                     <th className="px-4 py-3.5">Current Status</th>
                     <th className="px-4 py-3.5">Detected Dates / Errors</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                <tbody className="divide-y divide-emerald-500/15">
                   {history.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30">
-                      <td className="px-5 py-3.5 whitespace-nowrap text-xs text-slate-600 dark:text-slate-400">
+                    <tr key={item.id} className="hover:bg-emerald-500/[0.06] transition-colors">
+                      <td className="px-5 py-3.5 whitespace-nowrap text-xs text-emerald-200/70">
                         {formatTimestamp(item.checked_at)}
                       </td>
-                      <td className="px-4 py-3.5 font-medium text-slate-900 dark:text-white">
+                      <td className="px-4 py-3.5 font-semibold text-emerald-50">
                         {item.movie_name || `Movie #${item.movie_id}`}
                         {item.city && (
-                          <span className="ml-1.5 text-xs font-normal text-slate-500">
+                          <span className="ml-1.5 text-xs font-normal text-emerald-300/70">
                             ({item.city})
                           </span>
                         )}
@@ -149,7 +149,7 @@ export default function HistoryPage({ movies }) {
                         {item.previous_status ? (
                           <StatusBadge status={item.previous_status} />
                         ) : (
-                          <span className="text-xs text-slate-400">—</span>
+                          <span className="text-xs text-emerald-500/50">—</span>
                         )}
                       </td>
                       <td className="px-4 py-3.5">
@@ -157,18 +157,18 @@ export default function HistoryPage({ movies }) {
                       </td>
                       <td className="px-4 py-3.5 max-w-md">
                         {item.detected_dates?.length > 0 && (
-                          <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                          <p className="text-xs text-emerald-300">
                             Dates: {item.detected_dates.join(", ")}
                           </p>
                         )}
                         {item.error_message ? (
-                          <p className="flex items-start gap-1 text-xs text-amber-600 dark:text-amber-400">
+                          <p className="flex items-start gap-1 text-xs text-amber-300">
                             <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
                             <span>{item.error_message}</span>
                           </p>
                         ) : (
                           !item.detected_dates?.length && (
-                            <span className="text-xs text-slate-400">No errors</span>
+                            <span className="text-xs text-emerald-500/50">No errors</span>
                           )
                         )}
                       </td>
@@ -180,38 +180,38 @@ export default function HistoryPage({ movies }) {
           )}
         </div>
       ) : (
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+        <div className="doom-panel rounded-2xl overflow-hidden">
           {!notifications.length ? (
-            <div className="p-10 text-center text-sm text-slate-500 dark:text-slate-400">
-              No notifications have been triggered yet. Alerts fire once when booking opens.
+            <div className="p-10 text-center text-sm text-emerald-200/65">
+              No notifications have been triggered yet. Alerts strike once when booking opens.
             </div>
           ) : (
-            <div className="divide-y divide-slate-200 dark:divide-slate-800">
+            <div className="divide-y divide-emerald-500/20">
               {notifications.map((n) => (
                 <div key={n.id} className="p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="space-y-1.5">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-slate-900 dark:text-white">
+                      <span className="font-semibold text-sm text-emerald-50">
                         {n.movie_name || `Movie #${n.movie_id}`}
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-xs font-medium uppercase bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300">
+                      <span className="px-2 py-0.5 rounded-full text-xs font-semibold uppercase bg-emerald-500/15 border border-emerald-400/40 text-emerald-300">
                         {n.notification_type}
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded-full text-xs font-semibold uppercase ${
                           n.delivery_status === "sent"
-                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
-                            : "bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
+                            ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/50"
+                            : "bg-rose-950/75 text-rose-300 border border-rose-500/40"
                         }`}
                       >
                         {n.delivery_status}
                       </span>
                     </div>
-                    <pre className="whitespace-pre-wrap text-xs text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+                    <pre className="whitespace-pre-wrap text-xs text-emerald-100/85 bg-[#030906]/90 p-3 rounded-xl border border-emerald-500/25">
                       {n.message}
                     </pre>
                   </div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                  <div className="text-xs text-emerald-300/70 whitespace-nowrap">
                     {formatTimestamp(n.sent_at)}
                   </div>
                 </div>

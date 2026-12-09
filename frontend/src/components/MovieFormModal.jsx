@@ -140,16 +140,16 @@ export default function MovieFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-      <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-800">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
-            {initialMovie ? "Edit Monitored Listing" : "Add Booking URL to Monitor"}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+      <div className="w-full max-w-lg doom-panel-strong rounded-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-emerald-500/30 bg-[#041009]/95">
+          <h2 className="text-lg font-bold text-emerald-300 doom-text-glow">
+            {initialMovie ? "Edit Monitored Target" : "Deploy Booking Target"}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="p-1.5 rounded-lg text-emerald-300 hover:bg-emerald-500/15"
           >
             <X className="w-5 h-5" />
           </button>
@@ -157,7 +157,7 @@ export default function MovieFormModal({
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
           {error && (
-            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-sm">
+            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-950/80 border border-rose-500/45 text-rose-200 text-sm">
               <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
               <span>{error}</span>
             </div>
@@ -165,14 +165,14 @@ export default function MovieFormModal({
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label className="block text-sm font-medium text-emerald-100">
                 BookMyShow or District URL *
               </label>
               <button
                 type="button"
                 onClick={() => runAutoDetect(form.booking_url, true)}
                 disabled={detecting || Boolean(isValidUrlInput(form.booking_url))}
-                className="inline-flex items-center gap-1 text-xs font-medium text-red-600 dark:text-red-400 hover:underline disabled:opacity-40"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 hover:underline disabled:opacity-40"
               >
                 {detecting ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -187,10 +187,10 @@ export default function MovieFormModal({
               value={form.booking_url}
               onChange={(e) => setForm({ ...form, booking_url: e.target.value })}
               placeholder="Paste any BookMyShow or District.in link — fields auto-fill!"
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+              className="w-full px-3.5 py-2 rounded-xl border border-emerald-500/35 bg-[#030906]/90 text-emerald-50 placeholder-emerald-200/40 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
             />
             {!initialMovie && (
-              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-emerald-200/65">
                 <span>Test fixtures:</span>
                 {["mock://closed", "mock://open", "mock://dec8-only", "mock://blocked"].map(
                   (sample) => (
@@ -198,7 +198,7 @@ export default function MovieFormModal({
                       key={sample}
                       type="button"
                       onClick={() => setForm({ ...form, booking_url: sample })}
-                      className="px-2 py-0.5 rounded-md bg-red-50 dark:bg-slate-800 hover:bg-red-100 dark:hover:bg-red-950 text-red-700 dark:text-red-300 transition-colors"
+                      className="px-2 py-0.5 rounded-md bg-emerald-950/80 border border-emerald-500/30 hover:bg-emerald-500/20 text-emerald-300 transition-colors"
                     >
                       {sample}
                     </button>
@@ -209,20 +209,20 @@ export default function MovieFormModal({
           </div>
 
           {preview && (
-            <div className="p-3 rounded-xl bg-red-50/70 dark:bg-red-950/30 border border-red-200 dark:border-red-900 space-y-1.5 text-xs">
+            <div className="p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/40 space-y-1.5 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-red-900 dark:text-red-200">
+                <span className="font-semibold text-emerald-300">
                   Detected from {preview.platform}
                 </span>
                 <StatusBadge status={preview.current_status} />
               </div>
               {preview.detected_dates?.length > 0 && (
-                <p className="text-slate-700 dark:text-slate-300">
+                <p className="text-emerald-100">
                   Open dates: {preview.detected_dates.join(", ")}
                 </p>
               )}
               {preview.detected_showtimes?.length > 0 && (
-                <div className="text-slate-600 dark:text-slate-300 space-y-1">
+                <div className="text-emerald-200/85 space-y-1">
                   {preview.detected_showtimes.map((entry, idx) => (
                     <p key={idx} className="leading-snug">
                       {entry}
@@ -234,34 +234,34 @@ export default function MovieFormModal({
           )}
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-              Movie / Cinema Name <span className="text-xs text-slate-400">(auto-filled)</span>
+            <label className="block text-sm font-medium text-emerald-100 mb-1">
+              Movie / Cinema Name <span className="text-xs text-emerald-300/60">(auto-filled)</span>
             </label>
             <input
               type="text"
               value={form.movie_name}
               onChange={(e) => setForm({ ...form, movie_name: e.target.value })}
               placeholder="Auto-detected when you paste a link"
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2 rounded-xl border border-emerald-500/35 bg-[#030906]/90 text-emerald-50 placeholder-emerald-200/40 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                City <span className="text-xs text-slate-400">(auto-filled)</span>
+              <label className="block text-sm font-medium text-emerald-100 mb-1">
+                City <span className="text-xs text-emerald-300/60">(auto-filled)</span>
               </label>
               <input
                 type="text"
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
                 placeholder="Auto-detected"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-emerald-500/35 bg-[#030906]/90 text-emerald-50 placeholder-emerald-200/40 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-medium text-emerald-100 mb-1">
                 Preferred Theatre (Optional)
               </label>
               <input
@@ -269,14 +269,14 @@ export default function MovieFormModal({
                 value={form.theatre}
                 onChange={(e) => setForm({ ...form, theatre: e.target.value })}
                 placeholder="Auto-detected for cinemas"
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-emerald-500/35 bg-[#030906]/90 text-emerald-50 placeholder-emerald-200/40 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-medium text-emerald-100 mb-1">
                 Notification Preference
               </label>
               <select
@@ -284,7 +284,7 @@ export default function MovieFormModal({
                 onChange={(e) =>
                   setForm({ ...form, notification_preference: e.target.value })
                 }
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-emerald-500/35 bg-[#030906]/95 text-emerald-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
               >
                 <option value="email">Email Only</option>
                 <option value="telegram">Telegram Only</option>
@@ -294,7 +294,7 @@ export default function MovieFormModal({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-sm font-medium text-emerald-100 mb-1">
                 Alert Only For Dates After (Optional)
               </label>
               <input
@@ -303,37 +303,37 @@ export default function MovieFormModal({
                 onChange={(e) =>
                   setForm({ ...form, watch_after_date: e.target.value })
                 }
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full px-3.5 py-2 rounded-xl border border-emerald-500/35 bg-[#030906]/90 text-emerald-50 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
               />
             </div>
           </div>
 
           {!initialMovie && (
-            <label className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer">
+            <label className="flex items-center gap-2 text-sm text-emerald-100 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.check_immediately}
                 onChange={(e) =>
                   setForm({ ...form, check_immediately: e.target.checked })
                 }
-                className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                className="rounded border-emerald-500/50 bg-[#030906] text-emerald-500 focus:ring-emerald-400"
               />
               Run an immediate availability check upon saving
             </label>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200 dark:border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-2 border-t border-emerald-500/20">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              className="px-4 py-2 rounded-xl text-sm font-medium text-emerald-200 hover:bg-emerald-500/15"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || detecting}
-              className="px-4 py-2 rounded-xl text-sm font-semibold bg-red-600 hover:bg-red-700 disabled:opacity-60 text-white shadow-sm"
+              className="px-4 py-2 rounded-xl text-sm font-bold doom-btn-primary disabled:opacity-60"
             >
               {submitting
                 ? "Saving..."

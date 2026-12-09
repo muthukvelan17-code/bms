@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Menu, CheckCircle2, AlertCircle, X } from "lucide-react";
 import { api } from "./api/client";
 import Sidebar from "./components/Sidebar";
+import DoomsdayBackdrop from "./components/DoomsdayBackdrop";
 import MovieFormModal from "./components/MovieFormModal";
 import DashboardPage from "./pages/DashboardPage";
 import HistoryPage from "./pages/HistoryPage";
@@ -11,7 +12,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem("theme") === "dark";
+    return localStorage.getItem("doom_theme") !== "light";
   });
 
   const [summary, setSummary] = useState(null);
@@ -40,10 +41,10 @@ export default function App() {
     const root = document.documentElement;
     if (darkMode) {
       root.classList.add("dark");
-      localStorage.setItem("theme", "dark");
+      localStorage.setItem("doom_theme", "dark");
     } else {
       root.classList.remove("dark");
-      localStorage.setItem("theme", "light");
+      localStorage.setItem("doom_theme", "light");
     }
   }, [darkMode]);
 
@@ -169,7 +170,11 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex bg-rose-50/35 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex relative doomsday-backdrop text-emerald-50 overflow-x-hidden">
+      <DoomsdayBackdrop />
+      <div className="pointer-events-none fixed -top-28 right-10 w-[34rem] h-[34rem] rounded-full bg-emerald-500/15 blur-[130px] doom-energy-pulse z-0" />
+      <div className="pointer-events-none fixed bottom-0 left-64 w-[28rem] h-[28rem] rounded-full bg-green-400/10 blur-[120px] z-0" />
+
       <Sidebar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
@@ -181,20 +186,22 @@ export default function App() {
         onCloseMobile={() => setMobileOpen(false)}
       />
 
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="lg:hidden flex items-center justify-between px-4 py-3 bg-red-600 text-white shadow-sm">
-          <span className="font-bold text-sm">Movie Booking Alert System</span>
+      <div className="relative z-10 flex-1 flex flex-col min-w-0">
+        <header className="lg:hidden flex items-center justify-between px-4 py-3 bg-[#06100b]/95 border-b border-emerald-500/35 text-emerald-100 shadow-[0_0_20px_rgba(16,185,129,0.2)]">
+          <span className="font-bold text-sm tracking-wider uppercase text-emerald-300 doom-text-glow">
+            DOOMSDAY // Ticket Monitor
+          </span>
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
-            className="p-2 rounded-lg text-white hover:bg-red-500"
+            className="p-2 rounded-lg text-emerald-300 hover:bg-emerald-500/20 border border-emerald-500/30"
             aria-label="Open navigation"
           >
             <Menu className="w-5 h-5" />
           </button>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-4 sm:p-6 lg:p-7 max-w-7xl w-full mx-auto">
           {activeTab === "dashboard" && (
             <DashboardPage
               summary={summary}
@@ -245,17 +252,17 @@ export default function App() {
       />
 
       {toast && (
-        <div className="fixed bottom-5 right-5 z-50 max-w-sm flex items-start gap-2.5 px-4 py-3 rounded-xl shadow-lg border bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-sm">
+        <div className="fixed bottom-5 right-5 z-50 max-w-sm flex items-start gap-2.5 px-4 py-3 rounded-xl doom-panel-strong text-sm">
           {toast.type === "success" ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-500 mt-0.5 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-400 mt-0.5 shrink-0" />
           ) : (
-            <AlertCircle className="w-4 h-4 text-rose-500 mt-0.5 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-rose-400 mt-0.5 shrink-0" />
           )}
-          <span className="flex-1 text-slate-800 dark:text-slate-200">{toast.message}</span>
+          <span className="flex-1 text-emerald-50">{toast.message}</span>
           <button
             type="button"
             onClick={() => setToast(null)}
-            className="text-slate-400 hover:text-slate-600"
+            className="text-emerald-400/70 hover:text-emerald-200"
           >
             <X className="w-4 h-4" />
           </button>

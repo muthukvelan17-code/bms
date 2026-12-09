@@ -12,80 +12,80 @@ import { formatTimestamp } from "../api/client";
 export default function SummaryCards({ summary }) {
   const cards = [
     {
-      title: "Total Monitored",
+      title: "Targets Locked",
       value: summary?.total_movies ?? 0,
-      sub: `${summary?.active_monitoring ?? 0} active`,
+      sub: `${summary?.active_monitoring ?? 0} active scans`,
       icon: Film,
-      accent: "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50",
+      accent: "text-emerald-400 bg-emerald-500/15 ring-1 ring-emerald-400/40",
     },
     {
       title: "Bookings Open",
       value: summary?.available_bookings ?? 0,
-      sub: "Ready to book",
+      sub: "Slots unlocked",
       icon: CheckCircle2,
-      accent: "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50",
+      accent: "text-green-300 bg-green-500/20 ring-1 ring-green-400/50 shadow-[0_0_12px_rgba(34,197,94,0.3)]",
     },
     {
       title: "Not Yet Open",
       value: summary?.closed_bookings ?? 0,
       sub: "Closed / No shows",
       icon: Lock,
-      accent: "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50",
+      accent: "text-rose-400 bg-rose-500/15 ring-1 ring-rose-500/35",
     },
     {
-      title: "Last Checked",
+      title: "Last Scan",
       value: summary?.last_checked ? formatTimestamp(summary.last_checked) : "Never",
-      sub: "Most recent scan",
+      sub: "Latest telemetry",
       icon: Clock,
-      accent: "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50",
+      accent: "text-emerald-400 bg-emerald-500/15 ring-1 ring-emerald-400/35",
       compactValue: true,
     },
     {
-      title: "Next Scheduled",
+      title: "Next Pulse",
       value: summary?.next_scheduled_check
         ? formatTimestamp(summary.next_scheduled_check)
         : "Manual / Off",
       sub: `Every ${summary?.check_interval ?? 5} min`,
       icon: CalendarClock,
-      accent: "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50",
+      accent: "text-emerald-400 bg-emerald-500/15 ring-1 ring-emerald-400/35",
       compactValue: true,
     },
     {
-      title: "Monitoring Status",
-      value: summary?.scheduler_running ? "Running" : "Stopped",
+      title: "System Status",
+      value: summary?.scheduler_running ? "ONLINE" : "STOPPED",
       sub:
         summary?.blocked_bookings > 0
           ? `${summary.blocked_bookings} access-blocked`
-          : "All systems normal",
+          : "All systems nominal",
       icon: Activity,
       accent: summary?.scheduler_running
-        ? "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50"
-        : "text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/50",
+        ? "text-emerald-300 bg-emerald-500/20 ring-1 ring-emerald-400/50 shadow-[0_0_14px_rgba(34,197,94,0.35)]"
+        : "text-rose-400 bg-rose-500/15 ring-1 ring-rose-500/40",
       compactValue: true,
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5">
       {cards.map((card) => {
         const Icon = card.icon;
         return (
           <div
             key={card.title}
-            className="bg-white dark:bg-slate-900 border border-red-100 dark:border-red-900/40 border-t-4 border-t-red-600 rounded-2xl p-4 shadow-sm flex items-start justify-between gap-3"
+            className="doom-panel border-t-2 border-t-emerald-400/75 rounded-2xl p-4 flex items-start justify-between gap-3 transition-all hover:border-emerald-400/55 hover:shadow-[0_0_28px_rgba(34,197,94,0.18)]"
           >
             <div className="min-w-0">
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-400/80">
                 {card.title}
               </p>
               <p
-                className={`mt-1.5 font-bold text-slate-900 dark:text-white truncate ${
+                className={`mt-1 font-bold text-emerald-50 doom-text-glow truncate ${
                   card.compactValue ? "text-base" : "text-2xl"
                 }`}
               >
                 {card.value}
               </p>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 truncate">
+              <p className="mt-0.5 text-xs text-emerald-200/65 truncate">
                 {card.sub}
               </p>
             </div>
