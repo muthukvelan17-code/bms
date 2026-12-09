@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 
 /**
- * Cinematic Doomsday control-room backdrop.
- * Defaults to the exact Doctor Doom trailer frame (/doomsday-trailer.jpg),
- * with support for custom uploaded trailer backdrops via Settings and
- * glowing neon-green Doomsday energy overlays.
+ * High-contrast, glossy Doomsday control-room backdrop.
+ * Highlights Doctor Doom with glowing emerald eye flare, intense shadows,
+ * glossy dark contrast, and luminous neon-green energy lighting.
  */
 export default function DoomsdayBackdrop({ backdropUrl = "" }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -15,37 +14,44 @@ export default function DoomsdayBackdrop({ backdropUrl = "" }) {
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* Base obsidian darkness */}
-      <div className="absolute inset-0 bg-[#020604]" />
+      {/* Crushed obsidian black base */}
+      <div className="absolute inset-0 bg-[#010402]" />
 
-      {/* Exact Doctor Doom trailer visual */}
+      {/* Glossy, high-contrast enhanced Doctor Doom backdrop */}
       {!imgFailed && (
         <img
           src={activeSrc}
           alt=""
           onError={() => setImgFailed(true)}
-          className="absolute inset-0 w-full h-full object-cover object-[50%_20%] opacity-80"
+          className="absolute inset-0 w-full h-full object-cover object-[50%_18%] opacity-90 contrast-110 saturate-115"
         />
       )}
 
-      {/* Mysterious glowing neon-green energy & futuristic control-room aura */}
+      {/* Bright green core aura + deep dramatic shadow vignette */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 65% 65% at 50% 35%, rgba(34, 197, 94, 0.16) 0%, rgba(5, 28, 16, 0.45) 55%, rgba(2, 6, 4, 0.85) 100%)",
+            "radial-gradient(ellipse 58% 60% at 50% 34%, rgba(34, 197, 94, 0.14) 0%, rgba(2, 16, 9, 0.28) 54%, rgba(1, 4, 2, 0.82) 100%)",
         }}
       />
 
-      {/* Futuristic grid overlay */}
-      <div className="absolute inset-0 doomsday-grid-overlay opacity-55" />
-
-      {/* Left sidebar legibility vignette without obscuring central Doctor Doom */}
+      {/* Glossy diagonal sheen & futuristic HUD grid */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(90deg, rgba(2, 6, 4, 0.88) 0%, rgba(2, 8, 5, 0.42) 32%, rgba(2, 8, 5, 0.18) 65%, rgba(2, 6, 4, 0.52) 100%)",
+            "linear-gradient(125deg, rgba(134, 239, 172, 0.06) 0%, transparent 32%, transparent 70%, rgba(16, 185, 129, 0.07) 100%)",
+        }}
+      />
+      <div className="absolute inset-0 doomsday-grid-overlay opacity-45" />
+
+      {/* Left sidebar legibility shadow without dimming center Doctor Doom */}
+      <div
+        className="absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(1, 5, 3, 0.88) 0%, rgba(2, 7, 4, 0.42) 28%, rgba(2, 6, 4, 0.08) 55%, rgba(1, 5, 3, 0.48) 100%)",
         }}
       />
     </div>
