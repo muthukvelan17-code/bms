@@ -172,6 +172,8 @@ export default function App() {
   return (
     <div className="min-h-screen flex relative gold-backdrop text-amber-50 overflow-x-hidden">
       <GoldenBackdrop backdropUrl={settings?.custom_backdrop_url || ""} />
+      {/* Glowing golden frame lighting around all 4 edges & corners */}
+      <div className="pointer-events-none fixed inset-0 z-20 border border-amber-400/40 shadow-[inset_0_0_48px_rgba(251,191,36,0.22)]" />
 
       <Sidebar
         activeTab={activeTab}

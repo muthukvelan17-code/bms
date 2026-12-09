@@ -36,7 +36,7 @@ export default function Sidebar({
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#080602]/32 text-amber-50 border-r border-amber-400/35 flex flex-col shadow-[6px_0_28px_rgba(245,158,11,0.14)] transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 gold-panel text-amber-50 border-r border-amber-400/55 flex flex-col shadow-[6px_0_36px_rgba(251,191,36,0.28)] transition-transform duration-200 lg:static lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
