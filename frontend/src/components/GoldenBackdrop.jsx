@@ -7,46 +7,44 @@ function createGoldenBolt(x1, y1, x2, y2, displace, depth = 0) {
   const mx = (x1 + x2) * 0.5 + (Math.random() - 0.5) * displace;
   const my = (y1 + y2) * 0.5 + (Math.random() - 0.5) * displace * 0.68;
   return [
-    ...createGoldenBolt(x1, y1, mx, my, displace * 0.56, depth + 1),
-    ...createGoldenBolt(mx, my, x2, y2, displace * 0.56, depth + 1),
+    ...createGoldenBolt(x1, y1, mx, my, displace * 0.55, depth + 1),
+    ...createGoldenBolt(mx, my, x2, y2, displace * 0.55, depth + 1),
   ];
 }
 
-function buildMultiBranchStrike(width, height) {
-  const zones = [0.06, 0.22, 0.42, 0.62, 0.80, 0.94];
-  const baseZone = zones[Math.floor(Math.random() * zones.length)];
-  const startX =
-    width * Math.max(0.02, Math.min(0.98, baseZone + (Math.random() - 0.5) * 0.12));
-  const endX = startX + (Math.random() - 0.5) * width * 0.24;
-  const fromBottom = Math.random() < 0.28;
-  const startY = fromBottom ? height * 1.02 : -height * 0.02;
-  const endY = fromBottom
-    ? height * (0.48 + Math.random() * 0.30)
-    : height * (0.34 + Math.random() * 0.48);
+function buildOuterStrike(width, height) {
+  // Anchor storm bolts strictly in outer sky/forest margins around Thor (never blocking Thor)
+  const zoneRoll = Math.random();
+  let startX;
+  if (zoneRoll < 0.55) {
+    startX = width * (0.04 + Math.random() * 0.34); // Left sky corridor
+  } else {
+    startX = width * (0.80 + Math.random() * 0.16); // Far-right sky corridor
+  }
+  const endX = startX + (Math.random() - 0.5) * width * 0.14;
+  const startY = -height * 0.02;
+  const endY = height * (0.28 + Math.random() * 0.36);
 
   const mainSegs = createGoldenBolt(
     startX,
     startY,
     endX,
     endY,
-    Math.min(width, height) * 0.16
+    Math.min(width, height) * 0.13
   );
 
   const branches = [];
-  const branchCount = 2 + Math.floor(Math.random() * 3);
+  const branchCount = 1 + Math.floor(Math.random() * 2);
   for (let i = 0; i < branchCount; i++) {
-    const anchor =
-      mainSegs[Math.floor((0.15 + Math.random() * 0.65) * mainSegs.length)];
+    const anchor = mainSegs[Math.floor((0.2 + Math.random() * 0.6) * mainSegs.length)];
     if (!anchor) continue;
-    const bEndX = anchor.x1 + (Math.random() - 0.5) * width * 0.20;
-    const bEndY = anchor.y1 + (fromBottom ? -1 : 1) * height * (0.10 + Math.random() * 0.20);
     branches.push(
       createGoldenBolt(
         anchor.x1,
         anchor.y1,
-        bEndX,
-        bEndY,
-        Math.min(width, height) * 0.08,
+        anchor.x1 + (Math.random() - 0.5) * width * 0.14,
+        anchor.y1 + height * (0.10 + Math.random() * 0.14),
+        Math.min(width, height) * 0.07,
         1
       )
     );
@@ -56,19 +54,17 @@ function buildMultiBranchStrike(width, height) {
     mainSegs,
     branches,
     flashX: startX,
-    flashY: fromBottom ? height * 0.82 : height * 0.16,
+    flashY: height * 0.16,
     createdAt: performance.now(),
-    duration: 300 + Math.random() * 260,
-    doublePulse: Math.random() < 0.78,
+    duration: 320 + Math.random() * 240,
   };
 }
 
 /**
- * Dramatic Dark-Contrast & Blazing Golden Lighting Engine:
- * - Pitch-black dramatic contrast framing the glowing golden hero
- * - Intense corner & perimeter golden light nodes across all 4 corners
- * - Continuous multi-branch golden lightning storm, flashes, sweeping light streaks,
- *   and 160+ sparkling golden particles & 4-point star flares across the whole display.
+ * Balanced Luxury Golden Lighting Backdrop:
+ * - Preserves Thor completely sharp, clear, and unobstructed as the main visual focus
+ * - Masks away canvas glare over Thor's silhouette so lighting enhances the corners,
+ *   edges, and surrounding dark forest without ever hiding or washing out Thor.
  */
 export default function GoldenBackdrop({ backdropUrl = "" }) {
   const [imgFailed, setImgFailed] = useState(false);
@@ -92,52 +88,47 @@ export default function GoldenBackdrop({ backdropUrl = "" }) {
     };
     window.addEventListener("resize", handleResize);
 
-    // 140 blazing golden embers + 28 crisp 4-point diamond sparkle flares
-    const embers = Array.from({ length: 140 }, () => ({
+    // Subtle drifting golden sparks across background (kept light and clean)
+    const embers = Array.from({ length: 65 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vy: -(0.35 + Math.random() * 0.9),
-      vx: (Math.random() - 0.5) * 0.55,
-      radius: 1.0 + Math.random() * 2.8,
-      alpha: 0.45 + Math.random() * 0.55,
+      vy: -(0.25 + Math.random() * 0.55),
+      vx: (Math.random() - 0.5) * 0.35,
+      radius: 0.9 + Math.random() * 1.9,
+      alpha: 0.25 + Math.random() * 0.45,
       twinkle: Math.random() * Math.PI * 2,
-      twinkleSpeed: 0.04 + Math.random() * 0.07,
+      twinkleSpeed: 0.035 + Math.random() * 0.05,
     }));
 
-    const sparkles = Array.from({ length: 28 }, () => ({
+    const sparkles = Array.from({ length: 14 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      vy: -(0.2 + Math.random() * 0.4),
-      vx: (Math.random() - 0.5) * 0.25,
-      size: 6 + Math.random() * 12,
+      vy: -(0.15 + Math.random() * 0.3),
+      vx: (Math.random() - 0.5) * 0.2,
+      size: 5 + Math.random() * 8,
       phase: Math.random() * Math.PI * 2,
-      speed: 0.045 + Math.random() * 0.055,
+      speed: 0.035 + Math.random() * 0.045,
     }));
 
-    // 6 vivid moving diagonal golden light beams spanning the entire screen
+    // Subtle moving diagonal gold streaks kept gentle so they never obscure Thor
     const streaks = [
-      { baseX: 0.08, width: 0.16, speed: 0.00028, phase: 0.0, alpha: 0.18 },
-      { baseX: 0.26, width: 0.14, speed: 0.00022, phase: 1.1, alpha: 0.15 },
-      { baseX: 0.46, width: 0.18, speed: 0.00018, phase: 2.3, alpha: 0.17 },
-      { baseX: 0.65, width: 0.20, speed: 0.00025, phase: 3.5, alpha: 0.19 },
-      { baseX: 0.82, width: 0.16, speed: 0.00020, phase: 4.7, alpha: 0.16 },
-      { baseX: 0.94, width: 0.14, speed: 0.00030, phase: 5.6, alpha: 0.17 },
+      { baseX: 0.12, width: 0.14, speed: 0.00022, phase: 0.0, alpha: 0.055 },
+      { baseX: 0.34, width: 0.14, speed: 0.00018, phase: 1.6, alpha: 0.045 },
+      { baseX: 0.88, width: 0.14, speed: 0.00024, phase: 3.4, alpha: 0.05 },
     ];
 
-    // Intense pulsing golden light sources across ALL corners & edges
+    // Refined golden corner & edge glows framing the dark backdrop
     const glowNodes = [
-      { rx: 0.03, ry: 0.05, rad: 0.44, speed: 0.0018, phase: 0.0, maxA: 0.36 }, // Top-left
-      { rx: 0.97, ry: 0.05, rad: 0.44, speed: 0.0015, phase: 1.4, maxA: 0.34 }, // Top-right
-      { rx: 0.03, ry: 0.95, rad: 0.44, speed: 0.0019, phase: 2.9, maxA: 0.36 }, // Bottom-left
-      { rx: 0.97, ry: 0.95, rad: 0.44, speed: 0.0016, phase: 4.3, maxA: 0.34 }, // Bottom-right
-      { rx: 0.50, ry: 0.02, rad: 0.50, speed: 0.0013, phase: 2.0, maxA: 0.28 }, // Top-center
-      { rx: 0.50, ry: 0.98, rad: 0.50, speed: 0.0017, phase: 5.1, maxA: 0.28 }, // Bottom-center
-      { rx: 0.14, ry: 0.50, rad: 0.40, speed: 0.0020, phase: 0.7, maxA: 0.26 }, // Left sidebar edge
-      { rx: 0.96, ry: 0.50, rad: 0.40, speed: 0.0014, phase: 3.8, maxA: 0.26 }, // Right edge
+      { rx: 0.03, ry: 0.05, rad: 0.38, speed: 0.0014, phase: 0.0, maxA: 0.14 },
+      { rx: 0.97, ry: 0.05, rad: 0.38, speed: 0.0012, phase: 1.5, maxA: 0.13 },
+      { rx: 0.03, ry: 0.95, rad: 0.38, speed: 0.0015, phase: 3.0, maxA: 0.14 },
+      { rx: 0.97, ry: 0.95, rad: 0.38, speed: 0.0013, phase: 4.4, maxA: 0.13 },
+      { rx: 0.50, ry: 0.02, rad: 0.42, speed: 0.0011, phase: 2.1, maxA: 0.10 },
+      { rx: 0.14, ry: 0.50, rad: 0.35, speed: 0.0016, phase: 0.8, maxA: 0.11 },
     ];
 
     const bolts = [];
-    let nextBoltAt = performance.now() + 80;
+    let nextBoltAt = performance.now() + 450;
 
     const drawBoltGroup = (segs, coreWidth, glowWidth, alpha) => {
       if (!segs.length || alpha <= 0.01) return;
@@ -145,10 +136,10 @@ export default function GoldenBackdrop({ backdropUrl = "" }) {
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
 
-      ctx.strokeStyle = `rgba(245, 158, 11, ${(alpha * 0.65).toFixed(3)})`;
+      ctx.strokeStyle = `rgba(245, 158, 11, ${(alpha * 0.38).toFixed(3)})`;
       ctx.lineWidth = glowWidth;
       ctx.shadowColor = "#fbbf24";
-      ctx.shadowBlur = 28;
+      ctx.shadowBlur = 14;
       ctx.beginPath();
       for (const s of segs) {
         ctx.moveTo(s.x1, s.y1);
@@ -156,13 +147,12 @@ export default function GoldenBackdrop({ backdropUrl = "" }) {
       }
       ctx.stroke();
 
-      ctx.strokeStyle = `rgba(253, 224, 71, ${(alpha * 0.96).toFixed(3)})`;
-      ctx.lineWidth = Math.max(1.8, coreWidth * 2.1);
-      ctx.shadowColor = "#fde047";
-      ctx.shadowBlur = 14;
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(alpha * 0.72).toFixed(3)})`;
+      ctx.lineWidth = Math.max(1.2, coreWidth * 1.8);
+      ctx.shadowBlur = 8;
       ctx.stroke();
 
-      ctx.strokeStyle = `rgba(255, 255, 255, ${Math.min(1, alpha * 1.1).toFixed(3)})`;
+      ctx.strokeStyle = `rgba(255, 251, 235, ${(alpha * 0.85).toFixed(3)})`;
       ctx.lineWidth = coreWidth;
       ctx.shadowBlur = 0;
       ctx.stroke();
@@ -172,24 +162,24 @@ export default function GoldenBackdrop({ backdropUrl = "" }) {
     const render = (now) => {
       ctx.clearRect(0, 0, width, height);
 
-      // 1. Intense golden corner & perimeter glow pulses
+      // 1. Subtle perimeter & corner golden glows
       for (const n of glowNodes) {
-        const pulse = 0.5 + 0.5 * Math.sin(now * n.speed + n.phase);
+        const pulse = 0.55 + 0.45 * Math.sin(now * n.speed + n.phase);
         const a = n.maxA * pulse;
         const r = Math.max(width, height) * n.rad;
         const gx = width * n.rx;
         const gy = height * n.ry;
         const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, r);
-        grad.addColorStop(0, `rgba(254, 240, 138, ${a.toFixed(3)})`);
-        grad.addColorStop(0.28, `rgba(251, 191, 36, ${(a * 0.65).toFixed(3)})`);
+        grad.addColorStop(0, `rgba(251, 191, 36, ${a.toFixed(3)})`);
+        grad.addColorStop(0.35, `rgba(217, 119, 6, ${(a * 0.5).toFixed(3)})`);
         grad.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, height);
       }
 
-      // 2. Brilliant moving golden light beams across entire viewport
+      // 2. Soft moving diagonal golden light streaks
       for (const st of streaks) {
-        const offset = Math.sin(now * st.speed + st.phase) * width * 0.25;
+        const offset = Math.sin(now * st.speed + st.phase) * width * 0.18;
         const cx = width * st.baseX + offset;
         const grad = ctx.createLinearGradient(
           cx - width * st.width,
@@ -198,19 +188,16 @@ export default function GoldenBackdrop({ backdropUrl = "" }) {
           height
         );
         grad.addColorStop(0, "rgba(0, 0, 0, 0)");
-        grad.addColorStop(0.5, `rgba(253, 224, 71, ${st.alpha})`);
+        grad.addColorStop(0.5, `rgba(251, 191, 36, ${st.alpha})`);
         grad.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, width, height);
       }
 
-      // 3. Frequent blazing multi-bolt golden lightning & bright sky flashes
+      // 3. Outer forest sky lightning flashes (kept clear of Thor's body)
       if (now >= nextBoltAt) {
-        bolts.push(buildMultiBranchStrike(width, height));
-        if (Math.random() < 0.55) {
-          bolts.push(buildMultiBranchStrike(width, height));
-        }
-        nextBoltAt = now + 380 + Math.random() * 680;
+        bolts.push(buildOuterStrike(width, height));
+        nextBoltAt = now + 950 + Math.random() * 1450;
       }
 
       for (let i = bolts.length - 1; i >= 0; i--) {
@@ -221,15 +208,7 @@ export default function GoldenBackdrop({ backdropUrl = "" }) {
           continue;
         }
         const p = elapsed / b.duration;
-        let intensity = 1 - p;
-        if (b.doublePulse) {
-          if (p < 0.20) intensity = 1.0;
-          else if (p < 0.34) intensity = 0.32;
-          else if (p < 0.56) intensity = 0.96;
-          else intensity = Math.max(0, (1 - p) / 0.44);
-        } else {
-          intensity = Math.pow(1 - p, 1.3);
-        }
+        const intensity = p < 0.22 ? 0.85 : Math.pow(1 - p, 1.4);
 
         const flashGrad = ctx.createRadialGradient(
           b.flashX,
@@ -237,21 +216,21 @@ export default function GoldenBackdrop({ backdropUrl = "" }) {
           8,
           b.flashX,
           b.flashY,
-          width * 0.45
+          width * 0.26
         );
-        flashGrad.addColorStop(0, `rgba(255, 251, 235, ${(intensity * 0.38).toFixed(3)})`);
-        flashGrad.addColorStop(0.28, `rgba(253, 224, 71, ${(intensity * 0.24).toFixed(3)})`);
+        flashGrad.addColorStop(0, `rgba(253, 224, 71, ${(intensity * 0.16).toFixed(3)})`);
+        flashGrad.addColorStop(0.45, `rgba(245, 158, 11, ${(intensity * 0.08).toFixed(3)})`);
         flashGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = flashGrad;
         ctx.fillRect(0, 0, width, height);
 
-        drawBoltGroup(b.mainSegs, 2.0, 10, intensity);
+        drawBoltGroup(b.mainSegs, 1.3, 6, intensity);
         for (const branch of b.branches) {
-          drawBoltGroup(branch, 1.1, 6, intensity * 0.78);
+          drawBoltGroup(branch, 0.85, 4, intensity * 0.65);
         }
       }
 
-      // 4. Rising brilliant golden sparks
+      // 4. Drifting golden embers
       for (const e of embers) {
         e.x += e.vx;
         e.y += e.vy;
@@ -265,16 +244,16 @@ export default function GoldenBackdrop({ backdropUrl = "" }) {
 
         const glowA = e.alpha * (0.45 + 0.55 * Math.sin(e.twinkle));
         ctx.save();
-        ctx.fillStyle = `rgba(254, 240, 138, ${glowA.toFixed(3)})`;
-        ctx.shadowColor = "#fbbf24";
-        ctx.shadowBlur = 16;
+        ctx.fillStyle = `rgba(253, 224, 71, ${glowA.toFixed(3)})`;
+        ctx.shadowColor = "#f59e0b";
+        ctx.shadowBlur = 8;
         ctx.beginPath();
         ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
 
-      // 5. Sparkling 4-point cinema star flares across the screen
+      // 5. Subtle 4-point cinema sparkles
       for (const sp of sparkles) {
         sp.x += sp.vx;
         sp.y += sp.vy;
@@ -284,14 +263,14 @@ export default function GoldenBackdrop({ backdropUrl = "" }) {
           sp.x = Math.random() * width;
         }
         const sPulse = Math.pow(Math.max(0, Math.sin(sp.phase)), 2.2);
-        if (sPulse < 0.08) continue;
+        if (sPulse < 0.12) continue;
 
-        const r = sp.size * (0.55 + 0.55 * sPulse);
+        const r = sp.size * (0.5 + 0.5 * sPulse);
         ctx.save();
         ctx.translate(sp.x, sp.y);
-        ctx.fillStyle = `rgba(255, 251, 235, ${(0.88 * sPulse).toFixed(3)})`;
-        ctx.shadowColor = "#fde047";
-        ctx.shadowBlur = 18;
+        ctx.fillStyle = `rgba(254, 243, 199, ${(0.65 * sPulse).toFixed(3)})`;
+        ctx.shadowColor = "#fbbf24";
+        ctx.shadowBlur = 10;
         ctx.beginPath();
         ctx.moveTo(0, -r);
         ctx.quadraticCurveTo(r * 0.14, -r * 0.14, r, 0);
@@ -302,6 +281,29 @@ export default function GoldenBackdrop({ backdropUrl = "" }) {
         ctx.fill();
         ctx.restore();
       }
+
+      // 6. Softly mask out overlay glare directly over Thor so he stays 100% clear & unobscured
+      ctx.save();
+      ctx.globalCompositeOperation = "destination-out";
+      const thorCX = width * 0.65;
+      const thorCY = height * 0.66;
+      const thorRad = Math.max(width, height) * 0.25;
+      const maskGrad = ctx.createRadialGradient(
+        thorCX,
+        thorCY,
+        thorRad * 0.25,
+        thorCX,
+        thorCY,
+        thorRad
+      );
+      maskGrad.addColorStop(0, "rgba(0, 0, 0, 0.92)");
+      maskGrad.addColorStop(0.55, "rgba(0, 0, 0, 0.55)");
+      maskGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = maskGrad;
+      ctx.beginPath();
+      ctx.arc(thorCX, thorCY, thorRad, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
 
       animId = requestAnimationFrame(render);
     };
@@ -318,30 +320,30 @@ export default function GoldenBackdrop({ backdropUrl = "" }) {
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
       aria-hidden="true"
     >
-      <div className="absolute inset-0 bg-[#010100]" />
+      <div className="absolute inset-0 bg-[#020201]" />
 
-      {/* Ultra-dark contrast base framing bright golden hero */}
+      {/* Crisp balanced golden Thor widescreen hero */}
       {!imgFailed && (
         <img
           src={activeSrc}
           alt=""
           onError={() => setImgFailed(true)}
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-100 contrast-125 saturate-125 brightness-95"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-100 contrast-105 saturate-105"
         />
       )}
 
-      {/* Blazing golden energy, lightning, streaks, and sparkles everywhere */}
+      {/* Balanced ambient golden lighting, masked away from Thor himself */}
       <canvas
         ref={canvasRef}
         className="absolute inset-0 w-full h-full mix-blend-screen"
       />
 
-      {/* Strong perimeter golden rim illumination over deep dark vignette */}
+      {/* Refined golden perimeter rim glow */}
       <div
         className="absolute inset-0"
         style={{
           boxShadow:
-            "inset 0 0 120px rgba(245, 158, 11, 0.34), inset 0 0 38px rgba(253, 224, 71, 0.42)",
+            "inset 0 0 80px rgba(245, 158, 11, 0.16), inset 0 0 22px rgba(251, 191, 36, 0.20)",
         }}
       />
     </div>
