@@ -51,13 +51,13 @@ export default function Sidebar({
     <>
       {mobileOpen && (
         <div
-          className="fixed inset-0 z-30 bg-black/75 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-30 bg-black/55 lg:hidden"
           onClick={onCloseMobile}
         />
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#040c08]/92 backdrop-blur-xl text-emerald-50 border-r border-emerald-500/30 flex flex-col shadow-[6px_0_32px_rgba(16,185,129,0.14)] transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-64 bg-[#020805]/30 text-emerald-50 border-r border-emerald-400/35 flex flex-col shadow-[6px_0_28px_rgba(16,185,129,0.14)] transition-transform duration-200 lg:static lg:translate-x-0 ${
           mobileOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -111,7 +111,7 @@ export default function Sidebar({
         </nav>
 
         <div className="p-4 border-t border-emerald-500/25 space-y-3">
-          <div className="rounded-xl bg-[#07160e]/90 p-3 border border-emerald-500/35 shadow-[0_0_16px_rgba(16,185,129,0.12)]">
+          <div className="rounded-xl bg-[#04120a]/30 p-3 border border-emerald-400/35 shadow-[0_0_16px_rgba(16,185,129,0.12)]">
             <div className="flex items-center justify-between text-xs font-semibold mb-1">
               <span className="text-emerald-200 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5 text-emerald-400" />
@@ -140,7 +140,7 @@ export default function Sidebar({
           <button
             type="button"
             onClick={onToggleDarkMode}
-            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider border border-emerald-500/30 bg-[#07140d]/85 hover:bg-emerald-500/15 text-emerald-200 transition-colors"
+            className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider border border-emerald-400/35 bg-[#04120a]/30 hover:bg-emerald-500/20 text-emerald-200 transition-colors"
           >
             <span className="flex items-center gap-2">
               {darkMode ? (

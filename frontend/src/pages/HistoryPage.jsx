@@ -69,7 +69,7 @@ export default function HistoryPage({ movies }) {
           <button
             type="button"
             onClick={loadLogs}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border border-emerald-500/40 bg-[#05120b]/90 text-emerald-300 hover:bg-emerald-500/15"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium border border-emerald-400/45 bg-[#031009]/30 text-emerald-300 hover:bg-emerald-500/15"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
             Refresh
@@ -86,7 +86,7 @@ export default function HistoryPage({ movies }) {
         </div>
       </div>
 
-      <div className="inline-flex p-1 rounded-xl bg-[#05120b]/90 border border-emerald-500/30">
+      <div className="inline-flex p-1 rounded-xl bg-[#031009]/30 border border-emerald-400/35">
         <button
           type="button"
           onClick={() => setView("checks")}
@@ -123,7 +123,7 @@ export default function HistoryPage({ movies }) {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-emerald-500/35 bg-gradient-to-r from-[#06180e]/95 via-[#092716]/95 to-[#06180e]/95 text-xs font-bold uppercase tracking-widest text-emerald-300">
+                  <tr className="border-b border-emerald-400/40 bg-emerald-950/35 text-xs font-bold uppercase tracking-widest text-emerald-300">
                     <th className="px-5 py-3.5">Checked At</th>
                     <th className="px-4 py-3.5">Theatre / Target</th>
                     <th className="px-4 py-3.5">Previous Status</th>

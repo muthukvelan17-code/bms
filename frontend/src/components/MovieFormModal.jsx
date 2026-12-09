@@ -140,9 +140,9 @@ export default function MovieFormModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/55">
       <div className="w-full max-w-lg doom-panel-strong rounded-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-emerald-500/30 bg-[#041009]/95">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-emerald-500/35 bg-[#031008]/55">
           <h2 className="text-lg font-bold text-emerald-300 doom-text-glow">
             {initialMovie ? "Edit Monitored Target" : "Deploy Booking Target"}
           </h2>

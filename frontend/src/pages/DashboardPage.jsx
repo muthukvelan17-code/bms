@@ -79,7 +79,7 @@ export default function DashboardPage({
             type="button"
             onClick={onCheckAll}
             disabled={checkingAll || !movies.length}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-emerald-500/45 bg-[#06150d]/90 text-emerald-300 hover:bg-emerald-500/15 hover:border-emerald-400 hover:shadow-[0_0_16px_rgba(34,197,94,0.28)] disabled:opacity-50 transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border border-emerald-400/50 bg-[#031009]/30 text-emerald-200 hover:bg-emerald-500/20 hover:border-emerald-400 hover:shadow-[0_0_16px_rgba(34,197,94,0.28)] disabled:opacity-50 transition-all"
           >
             <RefreshCw className={`w-4 h-4 ${checkingAll ? "animate-spin" : ""}`} />
             {checkingAll ? "Scanning..." : "Scan All Now"}
@@ -110,7 +110,7 @@ export default function DashboardPage({
               value={quickUrl}
               onChange={(e) => setQuickUrl(e.target.value)}
               placeholder="Paste any BookMyShow or District.in URL to auto-detect details & deploy monitor..."
-              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-emerald-500/35 bg-[#030906]/90 text-emerald-50 placeholder-emerald-200/40 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400"
+              className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-emerald-400/40 bg-[#020905]/30 text-emerald-50 placeholder-emerald-200/55 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400"
             />
           </div>
           <button
@@ -150,7 +150,7 @@ export default function DashboardPage({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by theatre, movie, city, or URL..."
-            className="w-full pl-10 pr-3.5 py-2 rounded-xl border border-emerald-500/30 bg-[#030906]/90 text-emerald-50 placeholder-emerald-200/40 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            className="w-full pl-10 pr-3.5 py-2 rounded-xl border border-emerald-400/35 bg-[#020905]/30 text-emerald-50 placeholder-emerald-200/55 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
           />
         </div>
 
@@ -158,7 +158,7 @@ export default function DashboardPage({
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-emerald-500/30 bg-[#030906]/95 text-emerald-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            className="px-3.5 py-2 rounded-xl border border-emerald-400/35 bg-[#030b07]/75 text-emerald-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
           >
             <option value="ALL">All Statuses</option>
             <option value="BOOKING_OPEN">Booking Open</option>
@@ -171,7 +171,7 @@ export default function DashboardPage({
           <select
             value={cityFilter}
             onChange={(e) => setCityFilter(e.target.value)}
-            className="px-3.5 py-2 rounded-xl border border-emerald-500/30 bg-[#030906]/95 text-emerald-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
+            className="px-3.5 py-2 rounded-xl border border-emerald-400/35 bg-[#030b07]/75 text-emerald-100 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400"
           >
             <option value="ALL">All Cities</option>
             {cities.map((c) => (

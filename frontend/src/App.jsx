@@ -172,8 +172,6 @@ export default function App() {
   return (
     <div className="min-h-screen flex relative doomsday-backdrop text-emerald-50 overflow-x-hidden">
       <DoomsdayBackdrop backdropUrl={settings?.custom_backdrop_url || ""} />
-      <div className="pointer-events-none fixed -top-28 right-10 w-[34rem] h-[34rem] rounded-full bg-emerald-500/15 blur-[130px] doom-energy-pulse z-0" />
-      <div className="pointer-events-none fixed bottom-0 left-64 w-[28rem] h-[28rem] rounded-full bg-green-400/10 blur-[120px] z-0" />
 
       <Sidebar
         activeTab={activeTab}

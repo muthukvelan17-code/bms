@@ -56,9 +56,9 @@ export default function MovieTable({
 
   return (
     <div className="doom-panel rounded-2xl overflow-hidden">
-      <div className="bg-gradient-to-r from-[#06180e]/95 via-[#092716]/95 to-[#06180e]/95 border-b border-emerald-500/40 px-4 py-2.5 flex items-center justify-between text-xs font-bold uppercase tracking-widest text-emerald-300">
+      <div className="bg-emerald-950/35 border-b border-emerald-400/40 px-4 py-2.5 flex items-center justify-between text-xs font-bold uppercase tracking-widest text-emerald-300">
         <span className="doom-text-glow">Monitored Theatres &amp; Shows ({movies.length})</span>
-        <span className="hidden sm:inline text-emerald-400/75">Status • Scanned • Controls</span>
+        <span className="hidden sm:inline text-emerald-400/85">Status • Scanned • Controls</span>
       </div>
 
       <div className="divide-y divide-emerald-500/20">
@@ -200,7 +200,7 @@ export default function MovieTable({
                       return (
                         <div
                           key={`${idx}-${parsed.title || parsed.times}`}
-                          className="shrink-0 rounded-lg bg-[#030b07]/90 border border-emerald-500/30 shadow-[0_0_12px_rgba(16,185,129,0.1)] px-2.5 py-1.5 hover:border-emerald-400/60 transition-colors"
+                          className="shrink-0 rounded-lg bg-[#020a06]/30 border border-emerald-400/35 shadow-[0_0_12px_rgba(16,185,129,0.12)] px-2.5 py-1.5 hover:border-emerald-400/70 transition-colors"
                         >
                           <div className="flex items-center gap-1.5 whitespace-nowrap">
                             {parsed.title && (
@@ -221,7 +221,7 @@ export default function MovieTable({
                       );
                     })
                   ) : (
-                    <div className="rounded-lg bg-[#030b07]/90 border border-emerald-500/30 px-2.5 py-1 text-xs text-emerald-200 whitespace-nowrap">
+                    <div className="rounded-lg bg-[#020a06]/30 border border-emerald-400/35 px-2.5 py-1 text-xs text-emerald-200 whitespace-nowrap">
                       {movie.detected_showtimes.join(" • ")}
                     </div>
                   )}

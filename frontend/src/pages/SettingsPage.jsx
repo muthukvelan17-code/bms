@@ -133,7 +133,7 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
         </div>
 
         <div className="border-t border-emerald-500/20 pt-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#040e09]/85 border border-emerald-500/25">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#031009]/30 border border-emerald-400/30">
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-sm text-emerald-100">
@@ -181,7 +181,7 @@ export default function SettingsPage({ settings, onSettingsSaved, onToast }) {
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#040e09]/85 border border-emerald-500/25">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-[#031009]/30 border border-emerald-400/30">
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-sm text-emerald-100">
