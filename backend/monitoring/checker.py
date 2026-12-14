@@ -289,18 +289,23 @@ def _run_due_active_checks() -> list[dict]:
     from models import Settings
 
     settings = Settings.get_or_create()
-    global_interval = max(1, int(settings.check_interval or 5))
+    global_seconds = max(1, int(settings.check_interval or 5)) * 60
     now_utc = datetime.now(timezone.utc)
     active_movies = Movie.query.filter_by(is_monitoring=True).order_by(Movie.id.asc()).all()
     results: list[dict] = []
     for movie in active_movies:
-        interval_min = max(1, int(movie.check_interval_minutes or global_interval))
+        if movie.check_interval_seconds:
+            interval_sec = max(10, int(movie.check_interval_seconds))
+        elif movie.check_interval_minutes:
+            interval_sec = max(1, int(movie.check_interval_minutes)) * 60
+        else:
+            interval_sec = global_seconds
         last = movie.last_checked
         if last is not None:
             if last.tzinfo is None:
                 last = last.replace(tzinfo=timezone.utc)
             elapsed = (now_utc - last).total_seconds()
-            if elapsed < (interval_min * 60 - 5):
+            if elapsed < max(1, interval_sec - 2):
                 continue
         results.append(check_booking_availability(movie))
     return results

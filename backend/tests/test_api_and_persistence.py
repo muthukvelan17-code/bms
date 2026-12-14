@@ -227,3 +227,27 @@ def test_per_movie_custom_check_interval_only_runs_due_movies(app):
         checked_ids = [item["movie_id"] for item in due_results]
         assert fast_m.id in checked_ids
         assert default_m.id not in checked_ids
+
+        # Second-level interval: 20s movie runs after 22s while 1m & 3m movies wait
+        r3 = client.post(
+            "/api/movies",
+            json={
+                "movie_name": "Turbo 20s Theatre",
+                "booking_url": "mock://dec8-only",
+                "city": "Chennai",
+                "check_interval_seconds": 20,
+                "check_immediately": True,
+            },
+        )
+        assert r3.status_code == 201
+        turbo_m = db.session.get(Movie, r3.get_json()["movie"]["id"])
+        recent_22s = datetime.now(timezone.utc) - timedelta(seconds=22)
+        turbo_m.last_checked = recent_22s
+        fast_m.last_checked = recent_22s
+        default_m.last_checked = recent_22s
+        db.session.commit()
+
+        due_22s = [item["movie_id"] for item in monitor_due_movies(app)]
+        assert turbo_m.id in due_22s
+        assert fast_m.id not in due_22s
+        assert default_m.id not in due_22s

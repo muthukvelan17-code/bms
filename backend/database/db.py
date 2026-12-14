@@ -38,6 +38,11 @@ def _ensure_sqlite_columns() -> None:
                 text("ALTER TABLE movies ADD COLUMN check_interval_minutes INTEGER")
             )
             db.session.commit()
+        if "check_interval_seconds" not in cols:
+            db.session.execute(
+                text("ALTER TABLE movies ADD COLUMN check_interval_seconds INTEGER")
+            )
+            db.session.commit()
         if "notify_new_shows" not in cols:
             db.session.execute(
                 text("ALTER TABLE movies ADD COLUMN notify_new_shows BOOLEAN NOT NULL DEFAULT 0")

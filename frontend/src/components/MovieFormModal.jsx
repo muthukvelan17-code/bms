@@ -11,6 +11,7 @@ const INITIAL_FORM = {
   notification_preference: "email",
   watch_after_date: "",
   check_interval_minutes: "",
+  check_interval_seconds: "",
   notify_new_shows: false,
   check_immediately: true,
 };
@@ -69,6 +70,9 @@ export default function MovieFormModal({
         watch_after_date: initialMovie.watch_after_date || "",
         check_interval_minutes: initialMovie.check_interval_minutes
           ? String(initialMovie.check_interval_minutes)
+          : "",
+        check_interval_seconds: initialMovie.check_interval_seconds
+          ? String(initialMovie.check_interval_seconds)
           : "",
         notify_new_shows: Boolean(initialMovie.notify_new_shows),
         check_immediately: false,
@@ -141,6 +145,9 @@ export default function MovieFormModal({
         theatre: form.theatre.trim(),
         check_interval_minutes: form.check_interval_minutes
           ? Number(form.check_interval_minutes)
+          : null,
+        check_interval_seconds: form.check_interval_seconds
+          ? Number(form.check_interval_seconds)
           : null,
         notify_new_shows: Boolean(form.notify_new_shows),
       });
@@ -318,21 +325,40 @@ export default function MovieFormModal({
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-amber-100 mb-1">
-              Custom Check Interval (Minutes, Optional)
-            </label>
-            <input
-              type="number"
-              min={1}
-              max={1440}
-              value={form.check_interval_minutes}
-              onChange={(e) =>
-                setForm({ ...form, check_interval_minutes: e.target.value })
-              }
-              placeholder="Leave blank to use global interval"
-              className="w-full px-3.5 py-2 rounded-xl border border-amber-400/40 bg-[#080602]/75 text-amber-50 placeholder-amber-200/45 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-amber-100 mb-1">
+                Custom Interval (Seconds)
+              </label>
+              <input
+                type="number"
+                min={10}
+                max={86400}
+                value={form.check_interval_seconds}
+                onChange={(e) =>
+                  setForm({ ...form, check_interval_seconds: e.target.value })
+                }
+                placeholder="e.g. 20 (optional)"
+                className="w-full px-3.5 py-2 rounded-xl border border-amber-400/40 bg-[#080602]/75 text-amber-50 placeholder-amber-200/45 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-amber-100 mb-1">
+                Custom Interval (Minutes)
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={1440}
+                value={form.check_interval_minutes}
+                onChange={(e) =>
+                  setForm({ ...form, check_interval_minutes: e.target.value })
+                }
+                placeholder="Blank = global interval"
+                className="w-full px-3.5 py-2 rounded-xl border border-amber-400/40 bg-[#080602]/75 text-amber-50 placeholder-amber-200/45 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
+              />
+            </div>
           </div>
 
           <label className="flex items-center gap-2 text-sm text-amber-100 cursor-pointer">

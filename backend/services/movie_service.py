@@ -54,6 +54,22 @@ def _validate_custom_interval(raw_interval) -> int | None:
     return val
 
 
+def _validate_custom_seconds(raw_seconds) -> int | None:
+    if raw_seconds is None or str(raw_seconds).strip() == "":
+        return None
+    try:
+        val = int(raw_seconds)
+    except (TypeError, ValueError) as exc:
+        raise MovieValidationError(
+            "Custom check interval seconds must be a whole number."
+        ) from exc
+    if val < 10 or val > 86400:
+        raise MovieValidationError(
+            "Custom check interval must be between 10 and 86400 seconds."
+        )
+    return val
+
+
 def list_movies(
     search: str | None = None,
     status: str | None = None,
@@ -131,6 +147,7 @@ def create_movie(payload: dict) -> Movie:
 
     preference = _validate_preference(payload.get("notification_preference"))
     custom_interval = _validate_custom_interval(payload.get("check_interval_minutes"))
+    custom_seconds = _validate_custom_seconds(payload.get("check_interval_seconds"))
 
     movie = Movie(
         movie_name=movie_name,
@@ -140,6 +157,7 @@ def create_movie(payload: dict) -> Movie:
         notification_preference=preference,
         watch_after_date=watch_after_date,
         check_interval_minutes=custom_interval,
+        check_interval_seconds=custom_seconds,
         notify_new_shows=notify_new_shows,
         is_monitoring=bool(payload.get("is_monitoring", True)),
         current_status="UNKNOWN",
@@ -200,6 +218,11 @@ def update_movie(movie: Movie, payload: dict) -> Movie:
     if "check_interval_minutes" in payload:
         movie.check_interval_minutes = _validate_custom_interval(
             payload.get("check_interval_minutes")
+        )
+
+    if "check_interval_seconds" in payload:
+        movie.check_interval_seconds = _validate_custom_seconds(
+            payload.get("check_interval_seconds")
         )
 
     if "is_monitoring" in payload:

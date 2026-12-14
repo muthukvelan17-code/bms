@@ -103,9 +103,11 @@ export default function MovieTable({
                     {showDifferentTheatre ? ` • ${movie.theatre}` : ""}
                   </span>
 
-                  {movie.check_interval_minutes && (
+                  {(movie.check_interval_seconds || movie.check_interval_minutes) && (
                     <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/60 shadow-[0_0_8px_rgba(251,191,36,0.28)]">
-                      Every {movie.check_interval_minutes} min
+                      {movie.check_interval_seconds
+                        ? `Every ${movie.check_interval_seconds} sec`
+                        : `Every ${movie.check_interval_minutes} min`}
                     </span>
                   )}
 

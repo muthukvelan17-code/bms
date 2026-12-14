@@ -45,20 +45,21 @@ def _acquire_scheduler_process_lock(app) -> bool:
         return False
 
 
-def _compute_effective_tick_minutes(default_global: int = 5) -> int:
-    """Use the smallest active interval (global or per-movie override) for the scheduler heartbeat."""
+def _compute_effective_tick_seconds(default_global: int = 5) -> int:
+    """Use the smallest active interval (seconds) across global settings and per-movie overrides."""
     settings = Settings.get_or_create(default_interval=default_global)
-    global_interval = max(1, int(settings.check_interval or 5))
+    candidates = [max(1, int(settings.check_interval or 5)) * 60]
     custom_rows = (
-        Movie.query.filter(
-            Movie.is_monitoring.is_(True),
-            Movie.check_interval_minutes.isnot(None),
-        )
-        .with_entities(Movie.check_interval_minutes)
+        Movie.query.filter(Movie.is_monitoring.is_(True))
+        .with_entities(Movie.check_interval_seconds, Movie.check_interval_minutes)
         .all()
     )
-    custom_intervals = [max(1, int(r[0])) for r in custom_rows if r[0] is not None]
-    return min([global_interval, *custom_intervals]) if custom_intervals else global_interval
+    for sec_val, min_val in custom_rows:
+        if sec_val is not None:
+            candidates.append(max(10, int(sec_val)))
+        elif min_val is not None:
+            candidates.append(max(1, int(min_val)) * 60)
+    return max(10, min(candidates))
 
 
 def init_scheduler(app) -> BackgroundScheduler | None:
@@ -81,19 +82,19 @@ def init_scheduler(app) -> BackgroundScheduler | None:
     )
 
     with app.app_context():
-        interval_minutes = _compute_effective_tick_minutes(
+        tick_seconds = _compute_effective_tick_seconds(
             default_global=app.config.get("DEFAULT_CHECK_INTERVAL_MINUTES", 5)
         )
 
     _scheduler.add_job(
         func=lambda: monitor_due_movies(app),
-        trigger=IntervalTrigger(minutes=interval_minutes),
+        trigger=IntervalTrigger(seconds=tick_seconds),
         id=MONITOR_JOB_ID,
         name="Periodic BookMyShow Availability Monitor",
         replace_existing=True,
     )
     _scheduler.start()
-    logger.info("Background scheduler started (tick=%s min).", interval_minutes)
+    logger.info("Background scheduler started (tick=%s sec).", tick_seconds)
     return _scheduler
 
 
@@ -101,17 +102,17 @@ def sync_scheduler_interval() -> None:
     """Recompute the scheduler tick interval from global settings and per-movie overrides."""
     if _scheduler is None or not _scheduler.running or _flask_app is None:
         return
-    tick_minutes = _compute_effective_tick_minutes(
+    tick_seconds = _compute_effective_tick_seconds(
         default_global=_flask_app.config.get("DEFAULT_CHECK_INTERVAL_MINUTES", 5)
     )
     _scheduler.add_job(
         func=lambda: monitor_due_movies(_flask_app),
-        trigger=IntervalTrigger(minutes=tick_minutes),
+        trigger=IntervalTrigger(seconds=tick_seconds),
         id=MONITOR_JOB_ID,
         name="Periodic BookMyShow Availability Monitor",
         replace_existing=True,
     )
-    logger.info("Synced scheduler tick interval to every %s minute(s).", tick_minutes)
+    logger.info("Synced scheduler tick interval to every %s second(s).", tick_seconds)
 
 
 def reschedule_monitor_job(interval_minutes: int) -> None:
