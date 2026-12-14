@@ -178,3 +178,52 @@ def test_sqlite_persistence_and_scheduler_recovery_after_restart():
             with app1.app_context():
                 db.session.remove()
                 db.engine.dispose()
+
+
+def test_per_movie_custom_check_interval_only_runs_due_movies(app):
+    from datetime import datetime, timedelta, timezone
+    from monitoring.checker import monitor_due_movies
+    from models import Movie, Settings
+    from database import db
+
+    client = app.test_client()
+    r1 = client.post(
+        "/api/movies",
+        json={
+            "movie_name": "Fast Theatre",
+            "booking_url": "mock://closed",
+            "city": "Chennai",
+            "check_interval_minutes": 1,
+            "check_immediately": True,
+        },
+    )
+    assert r1.status_code == 201
+    assert r1.get_json()["movie"]["check_interval_minutes"] == 1
+
+    r2 = client.post(
+        "/api/movies",
+        json={
+            "movie_name": "Default Theatre",
+            "booking_url": "mock://open",
+            "city": "Chennai",
+            "check_immediately": True,
+        },
+    )
+    assert r2.status_code == 201
+    assert r2.get_json()["movie"]["check_interval_minutes"] is None
+
+    with app.app_context():
+        settings = Settings.get_or_create()
+        settings.check_interval = 3
+        fast_m = db.session.get(Movie, r1.get_json()["movie"]["id"])
+        default_m = db.session.get(Movie, r2.get_json()["movie"]["id"])
+        # Simulate 65 seconds elapsed since both were checked
+        past = datetime.now(timezone.utc) - timedelta(seconds=65)
+        fast_m.last_checked = past
+        default_m.last_checked = past
+        db.session.commit()
+
+        due_results = monitor_due_movies(app)
+        checked_ids = [item["movie_id"] for item in due_results]
+        assert fast_m.id in checked_ids
+        assert default_m.id not in checked_ids

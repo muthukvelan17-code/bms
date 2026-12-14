@@ -4,6 +4,7 @@ from flask import Blueprint, jsonify, request
 from database.db import db
 from models import Movie
 from monitoring.checker import check_booking_availability, monitor_all_movies
+from monitoring.scheduler import sync_scheduler_interval
 from services.movie_service import (
     MovieValidationError,
     create_movie,
@@ -49,6 +50,8 @@ def add_movie():
     except MovieValidationError as exc:
         return jsonify({"error": str(exc)}), 400
 
+    sync_scheduler_interval()
+
     check_result = None
     if payload.get("check_immediately", True):
         check_result = check_booking_availability(movie)
@@ -78,6 +81,7 @@ def edit_movie(movie_id: int):
     except MovieValidationError as exc:
         return jsonify({"error": str(exc)}), 400
 
+    sync_scheduler_interval()
     return jsonify({"movie": updated.to_dict()})
 
 
@@ -91,6 +95,7 @@ def delete_movie(movie_id: int):
 
     db.session.delete(movie)
     db.session.commit()
+    sync_scheduler_interval()
     return jsonify({"deleted": True, "id": movie_id})
 
 
@@ -104,6 +109,7 @@ def pause_movie(movie_id: int):
 
     movie.is_monitoring = False
     db.session.commit()
+    sync_scheduler_interval()
     return jsonify({"movie": movie.to_dict()})
 
 
@@ -117,6 +123,7 @@ def resume_movie(movie_id: int):
 
     movie.is_monitoring = True
     db.session.commit()
+    sync_scheduler_interval()
     return jsonify({"movie": movie.to_dict()})
 
 

@@ -33,6 +33,11 @@ def _ensure_sqlite_columns() -> None:
                 text("ALTER TABLE movies ADD COLUMN watch_after_date VARCHAR(20)")
             )
             db.session.commit()
+        if "check_interval_minutes" not in cols:
+            db.session.execute(
+                text("ALTER TABLE movies ADD COLUMN check_interval_minutes INTEGER")
+            )
+            db.session.commit()
 
 
 def init_db(app) -> None:

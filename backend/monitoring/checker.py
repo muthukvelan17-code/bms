@@ -257,9 +257,38 @@ def monitor_all_movies(app=None) -> list[dict]:
     return _run_all_active_checks()
 
 
+def monitor_due_movies(app=None) -> list[dict]:
+    """Check only active movies whose per-movie or global interval has elapsed."""
+    if app is not None:
+        with app.app_context():
+            return _run_due_active_checks()
+    return _run_due_active_checks()
+
+
 def _run_all_active_checks() -> list[dict]:
     active_movies = Movie.query.filter_by(is_monitoring=True).order_by(Movie.id.asc()).all()
     results: list[dict] = []
     for movie in active_movies:
+        results.append(check_booking_availability(movie))
+    return results
+
+
+def _run_due_active_checks() -> list[dict]:
+    from models import Settings
+
+    settings = Settings.get_or_create()
+    global_interval = max(1, int(settings.check_interval or 5))
+    now_utc = datetime.now(timezone.utc)
+    active_movies = Movie.query.filter_by(is_monitoring=True).order_by(Movie.id.asc()).all()
+    results: list[dict] = []
+    for movie in active_movies:
+        interval_min = max(1, int(movie.check_interval_minutes or global_interval))
+        last = movie.last_checked
+        if last is not None:
+            if last.tzinfo is None:
+                last = last.replace(tzinfo=timezone.utc)
+            elapsed = (now_utc - last).total_seconds()
+            if elapsed < (interval_min * 60 - 5):
+                continue
         results.append(check_booking_availability(movie))
     return results

@@ -36,6 +36,7 @@ class Movie(db.Model):
 
     # Monitoring state & notification preferences
     is_monitoring = db.Column(db.Boolean, nullable=False, default=True)
+    check_interval_minutes = db.Column(db.Integer, nullable=True)
     notification_preference = db.Column(
         db.String(20), nullable=False, default="telegram"
     )  # telegram | email | both | none
@@ -109,6 +110,7 @@ class Movie(db.Model):
             "current_status": self.current_status,
             "previous_status": self.previous_status,
             "is_monitoring": self.is_monitoring,
+            "check_interval_minutes": self.check_interval_minutes,
             "notification_preference": self.notification_preference,
             "detected_dates": self.get_detected_dates(),
             "detected_showtimes": self.get_detected_showtimes(),

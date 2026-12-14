@@ -103,6 +103,12 @@ export default function MovieTable({
                     {showDifferentTheatre ? ` • ${movie.theatre}` : ""}
                   </span>
 
+                  {movie.check_interval_minutes && (
+                    <span className="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-400/20 text-amber-200 border border-amber-300/60 shadow-[0_0_8px_rgba(251,191,36,0.28)]">
+                      Every {movie.check_interval_minutes} min
+                    </span>
+                  )}
+
                   {!movie.is_monitoring && (
                     <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-slate-900/80 text-slate-300 border border-slate-500/45">
                       Paused
