@@ -109,6 +109,12 @@ export default function MovieTable({
                     </span>
                   )}
 
+                  {movie.notify_new_shows && (
+                    <span className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/45">
+                      New Shows Alert
+                    </span>
+                  )}
+
                   {!movie.is_monitoring && (
                     <span className="px-2 py-0.5 text-[11px] font-medium rounded-full bg-slate-900/80 text-slate-300 border border-slate-500/45">
                       Paused

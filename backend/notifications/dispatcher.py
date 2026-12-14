@@ -20,10 +20,17 @@ from .email_service import send_email_notification
 logger = logging.getLogger(__name__)
 
 
-def build_availability_signature(status: str, detected_dates: list[str]) -> str:
-    """Create a deterministic signature for status + sorted booking dates."""
+def build_availability_signature(
+    status: str,
+    detected_dates: list[str],
+    show_slots: list[str] | None = None,
+) -> str:
+    """Create a deterministic signature for status, sorted booking dates, and optional show slots."""
     clean_dates = sorted({d.strip() for d in detected_dates if d and d.strip()})
-    return json.dumps({"status": status, "dates": clean_dates}, sort_keys=True)
+    payload: dict = {"status": status, "dates": clean_dates}
+    if show_slots is not None:
+        payload["shows"] = sorted({s.strip() for s in show_slots if s and s.strip()})
+    return json.dumps(payload, sort_keys=True)
 
 
 def _extract_dates_from_signature(signature: str | None) -> set[str]:
@@ -36,22 +43,88 @@ def _extract_dates_from_signature(signature: str | None) -> set[str]:
         return set()
 
 
+def _extract_shows_from_signature(signature: str | None) -> set[str]:
+    if not signature:
+        return set()
+    try:
+        data = json.loads(signature)
+        return set(data.get("shows") or [])
+    except (TypeError, json.JSONDecodeError):
+        return set()
+
+
+def expand_show_slots(detected_showtimes: list[str]) -> list[str]:
+    """
+    Flatten grouped show strings like 'Movie (2D): 10:00 AM, 02:00 PM'
+    into individual slot keys ['Movie (2D)|10:00 AM', 'Movie (2D)|02:00 PM'].
+    """
+    slots: list[str] = []
+    for entry in detected_showtimes or []:
+        text = (entry or "").strip()
+        if not text:
+            continue
+        if ": " in text:
+            idx = text.index(": ")
+            prefix = text[:idx].strip()
+            # Keep bare timestamps like '10:30 PM' as-is (colon has no space after hour)
+            times_part = text[idx + 2 :].strip()
+            for t in times_part.split(","):
+                t_clean = t.strip()
+                if t_clean:
+                    slots.append(f"{prefix}|{t_clean}")
+        else:
+            slots.append(f"|{text}")
+    return sorted(set(slots))
+
+
+def group_show_slots(slots: list[str]) -> list[str]:
+    """Re-group flattened slot keys ['Movie (2D)|02:00 PM'] back into display strings."""
+    grouped: dict[str, list[str]] = {}
+    order: list[str] = []
+    for slot in slots or []:
+        if "|" in slot:
+            title, time_val = slot.split("|", 1)
+        else:
+            title, time_val = "", slot
+        if title not in grouped:
+            grouped[title] = []
+            order.append(title)
+        if time_val and time_val not in grouped[title]:
+            grouped[title].append(time_val)
+
+    output: list[str] = []
+    for title in order:
+        times = grouped[title]
+        if title:
+            output.append(f"{title}: {', '.join(times)}")
+        else:
+            output.extend(times)
+    return output
+
+
 def should_send_notification(
     movie: Movie,
     previous_status: str | None,
     new_status: str,
     detected_dates: list[str],
+    detected_showtimes: list[str] | None = None,
 ) -> tuple[bool, bool]:
     """
-    Determine whether an alert should be sent and whether it's for new dates.
+    Determine whether an alert should be sent and whether it's an incremental update.
 
     If `movie.watch_after_date` (YYYY-MM-DD) is set, alerts are suppressed until
     at least one detected date strictly greater than `watch_after_date` opens.
+    If `movie.notify_new_shows` is True, also alerts whenever any new show/showtime opens.
 
-    Returns (should_notify, is_new_dates_update).
+    Returns (should_notify, is_incremental_update).
     """
     if new_status != STATUS_OPEN:
         return False, False
+
+    watch_new_shows = bool(getattr(movie, "notify_new_shows", False))
+    current_slots = set(expand_show_slots(detected_showtimes or [])) if watch_new_shows else set()
+    prev_slots = _extract_shows_from_signature(movie.last_notified_signature) if watch_new_shows else set()
+    new_slots = current_slots - prev_slots
 
     watch_after = (getattr(movie, "watch_after_date", None) or "").strip()
     if watch_after:
@@ -61,27 +134,33 @@ def should_send_notification(
         if not future_dates:
             return False, False
 
-        current_sig = build_availability_signature(new_status, future_dates)
+        current_sig = build_availability_signature(
+            new_status, future_dates, sorted(current_slots) if watch_new_shows else None
+        )
         previously_notified_dates = _extract_dates_from_signature(movie.last_notified_signature)
         newly_added_dates = set(future_dates) - previously_notified_dates
-        if newly_added_dates and current_sig != movie.last_notified_signature:
+        if (newly_added_dates or new_slots) and current_sig != movie.last_notified_signature:
             return True, True
         return False, False
 
-    current_sig = build_availability_signature(new_status, detected_dates)
+    current_sig = build_availability_signature(
+        new_status, detected_dates, sorted(current_slots) if watch_new_shows else None
+    )
 
     # Case 1: Status transitioned into BOOKING_OPEN
     if previous_status != STATUS_OPEN:
         if movie.last_notified_status == STATUS_OPEN and movie.last_notified_signature == current_sig:
             return False, False
-        return True, False
+        if watch_new_shows and movie.last_notified_status == STATUS_OPEN and not new_slots:
+            return False, False
+        return True, bool(watch_new_shows and movie.last_notified_status == STATUS_OPEN)
 
-    # Case 2: Already BOOKING_OPEN, check if brand new dates opened since last alert
+    # Case 2: Already BOOKING_OPEN, check for newly opened dates OR newly opened shows
     previously_notified_dates = _extract_dates_from_signature(movie.last_notified_signature)
     current_dates = {d.strip() for d in detected_dates if d and d.strip()}
     newly_added_dates = current_dates - previously_notified_dates
 
-    if newly_added_dates and current_sig != movie.last_notified_signature:
+    if (newly_added_dates or new_slots) and current_sig != movie.last_notified_signature:
         return True, True
 
     return False, False
@@ -200,6 +279,7 @@ def dispatch_booking_notifications(
         previous_status=previous_status,
         new_status=new_status,
         detected_dates=detected_dates,
+        detected_showtimes=detected_showtimes,
     )
     if not notify:
         return []
@@ -210,12 +290,31 @@ def dispatch_booking_notifications(
 
     settings = Settings.get_or_create()
     dates_for_alert = _get_dates_for_alert(movie, detected_dates)
+    watch_new_shows = bool(getattr(movie, "notify_new_shows", False))
+    showtimes_for_alert = detected_showtimes
+    if watch_new_shows:
+        prev_slots = _extract_shows_from_signature(movie.last_notified_signature)
+        curr_slots = expand_show_slots(detected_showtimes)
+        newly_added_slots = [s for s in curr_slots if s not in prev_slots]
+        if newly_added_slots:
+            showtimes_for_alert = group_show_slots(newly_added_slots)
+        if not dates_for_alert:
+            # Show the target URL date (or latest detected date) when new shows open on an already-open date
+            target_match = None
+            import re as _re
+            m = _re.search(r"/(20\d{2})(\d{2})(\d{2})(?=/|$)", movie.booking_url or "")
+            if m:
+                target_match = f"{m.group(1)}-{m.group(2)}-{m.group(3)}"
+            if target_match and target_match in detected_dates:
+                dates_for_alert = [target_match]
+            elif detected_dates:
+                dates_for_alert = [detected_dates[-1]]
     results: list[dict] = []
     any_sent = False
 
     if pref in ("telegram", "both") and settings.telegram_enabled:
         msg_text = format_telegram_message(
-            movie, dates_for_alert, detected_showtimes, is_new_dates_update
+            movie, dates_for_alert, showtimes_for_alert, is_new_dates_update
         )
         ok, detail = send_telegram_notification(msg_text)
         delivery_status = "sent" if ok else "failed"
@@ -235,7 +334,7 @@ def dispatch_booking_notifications(
 
     if pref in ("email", "both") and settings.email_enabled:
         subject, body = format_email_content(
-            movie, dates_for_alert, detected_showtimes, is_new_dates_update
+            movie, dates_for_alert, showtimes_for_alert, is_new_dates_update
         )
         ok, detail = send_email_notification(subject, body)
         delivery_status = "sent" if ok else "failed"
@@ -253,7 +352,7 @@ def dispatch_booking_notifications(
             {"type": "email", "status": delivery_status, "detail": detail}
         )
 
-    # Record cumulative notified dates when at least one channel delivered.
+    # Record cumulative notified dates (and show slots when tracking new shows) when delivered.
     if any_sent:
         watch_after = (getattr(movie, "watch_after_date", None) or "").strip()
         previously_notified = _extract_dates_from_signature(movie.last_notified_signature)
@@ -265,9 +364,13 @@ def dispatch_booking_notifications(
                 if d and d.strip() and (not watch_after or d.strip() > watch_after)
             }
         )
+        sig_shows = None
+        if bool(getattr(movie, "notify_new_shows", False)):
+            prev_shows = _extract_shows_from_signature(movie.last_notified_signature)
+            sig_shows = sorted(prev_shows | set(expand_show_slots(detected_showtimes)))
         movie.last_notified_status = new_status
         movie.last_notified_signature = build_availability_signature(
-            new_status, sig_dates
+            new_status, sig_dates, sig_shows
         )
 
     if results:

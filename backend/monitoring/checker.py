@@ -73,6 +73,18 @@ def enrich_full_day_showtimes(
         return detection
 
     today_iso = datetime.now().strftime("%Y-%m-%d")
+
+    # If the URL explicitly targets today or a future date (e.g. .../20261217),
+    # keep that exact date's shows rather than replacing them with a different date.
+    bms_date_match = re.search(r"/(20\d{2})(\d{2})(\d{2})(?=/|$)", url)
+    if bms_date_match:
+        explicit_iso = f"{bms_date_match.group(1)}-{bms_date_match.group(2)}-{bms_date_match.group(3)}"
+        if explicit_iso >= today_iso:
+            return detection
+    for k, v in parse_qsl(urlparse(url).query, keep_blank_values=True):
+        if k.lower() == "fromdate" and re.fullmatch(r"20\d{2}-\d{2}-\d{2}", v.strip()) and v.strip() >= today_iso:
+            return detection
+
     future_dates = sorted(
         d
         for d in detection.detected_dates

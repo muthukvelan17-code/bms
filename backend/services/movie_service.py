@@ -6,7 +6,7 @@ from sqlalchemy import or_
 from database.db import db
 from models import Movie
 from monitoring.detector import STATUS_OPEN
-from notifications.dispatcher import build_availability_signature
+from notifications.dispatcher import build_availability_signature, expand_show_slots
 from .url_metadata import extract_url_metadata
 from .url_validator import URLValidationError, validate_booking_url
 
@@ -102,12 +102,14 @@ def create_movie(payload: dict) -> Movie:
         raise MovieValidationError("This booking URL is already being monitored.")
 
     watch_only_future = bool(payload.get("watch_only_future_dates", False))
+    notify_new_shows = bool(payload.get("notify_new_shows", False))
     watch_after_date = _validate_watch_after_date(payload.get("watch_after_date"))
     baseline_dates: list[str] = []
+    baseline_shows: list[str] = []
     baseline_open = False
 
     # Auto-populate missing fields from URL + live page metadata
-    if not movie_name or not city or (watch_only_future and not watch_after_date):
+    if not movie_name or not city or (watch_only_future and not watch_after_date) or (notify_new_shows and bool(payload.get("seed_baseline", False))):
         extracted = extract_url_metadata(booking_url, fetch_live=True)
         if not movie_name:
             movie_name = extracted.movie_name
@@ -115,9 +117,12 @@ def create_movie(payload: dict) -> Movie:
             city = extracted.city
         if theatre is None and extracted.theatre:
             theatre = extracted.theatre
-        if watch_only_future and not watch_after_date and extracted.current_status == STATUS_OPEN:
+        if (watch_only_future and not watch_after_date and extracted.current_status == STATUS_OPEN) or (
+            notify_new_shows and bool(payload.get("seed_baseline", False)) and extracted.current_status == STATUS_OPEN
+        ):
             baseline_open = True
             baseline_dates = extracted.detected_dates
+            baseline_shows = expand_show_slots(extracted.detected_showtimes)
 
     if not movie_name:
         raise MovieValidationError("Movie name could not be determined.")
@@ -135,13 +140,16 @@ def create_movie(payload: dict) -> Movie:
         notification_preference=preference,
         watch_after_date=watch_after_date,
         check_interval_minutes=custom_interval,
+        notify_new_shows=notify_new_shows,
         is_monitoring=bool(payload.get("is_monitoring", True)),
         current_status="UNKNOWN",
     )
     if baseline_open:
         movie.last_notified_status = STATUS_OPEN
         movie.last_notified_signature = build_availability_signature(
-            STATUS_OPEN, baseline_dates
+            STATUS_OPEN,
+            baseline_dates,
+            baseline_shows if notify_new_shows else None,
         )
     db.session.add(movie)
     db.session.commit()
@@ -197,10 +205,15 @@ def update_movie(movie: Movie, payload: dict) -> Movie:
     if "is_monitoring" in payload:
         movie.is_monitoring = bool(payload.get("is_monitoring"))
 
+    if "notify_new_shows" in payload:
+        movie.notify_new_shows = bool(payload.get("notify_new_shows"))
+
     if payload.get("seed_baseline") and movie.current_status == STATUS_OPEN:
         movie.last_notified_status = STATUS_OPEN
         movie.last_notified_signature = build_availability_signature(
-            STATUS_OPEN, movie.get_detected_dates()
+            STATUS_OPEN,
+            movie.get_detected_dates(),
+            expand_show_slots(movie.get_detected_showtimes()) if movie.notify_new_shows else None,
         )
 
     db.session.commit()

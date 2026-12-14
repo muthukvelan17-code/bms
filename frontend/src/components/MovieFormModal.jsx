@@ -11,6 +11,7 @@ const INITIAL_FORM = {
   notification_preference: "email",
   watch_after_date: "",
   check_interval_minutes: "",
+  notify_new_shows: false,
   check_immediately: true,
 };
 
@@ -69,6 +70,7 @@ export default function MovieFormModal({
         check_interval_minutes: initialMovie.check_interval_minutes
           ? String(initialMovie.check_interval_minutes)
           : "",
+        notify_new_shows: Boolean(initialMovie.notify_new_shows),
         check_immediately: false,
       });
       lastInspectedUrl.current = initialMovie.booking_url || "";
@@ -140,6 +142,7 @@ export default function MovieFormModal({
         check_interval_minutes: form.check_interval_minutes
           ? Number(form.check_interval_minutes)
           : null,
+        notify_new_shows: Boolean(form.notify_new_shows),
       });
     } catch (err) {
       setError(err.message || "Failed to save movie.");
@@ -331,6 +334,18 @@ export default function MovieFormModal({
               className="w-full px-3.5 py-2 rounded-xl border border-amber-400/40 bg-[#080602]/75 text-amber-50 placeholder-amber-200/45 text-sm focus:outline-none focus:ring-2 focus:ring-amber-300"
             />
           </div>
+
+          <label className="flex items-center gap-2 text-sm text-amber-100 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={form.notify_new_shows}
+              onChange={(e) =>
+                setForm({ ...form, notify_new_shows: e.target.checked })
+              }
+              className="rounded border-amber-400/55 bg-[#080602] text-amber-400 focus:ring-amber-300"
+            />
+            Notify whenever any new show or showtime opens
+          </label>
 
           {!initialMovie && (
             <label className="flex items-center gap-2 text-sm text-amber-100 cursor-pointer">

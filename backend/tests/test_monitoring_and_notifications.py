@@ -156,3 +156,79 @@ def test_watch_after_date_only_notifies_when_dec10_or_later_opens(app):
         # Subsequent check with Dec 10 still open -> NO duplicate notification
         check_booking_availability(movie, adapter=adapter)
         assert mock_tg.call_count == 1
+
+
+def test_notify_new_shows_alerts_once_when_new_showtime_opens_on_same_date(app):
+    from monitoring.adapter import AdapterResponse, BookingDataAdapter
+    from notifications.dispatcher import build_availability_signature, expand_show_slots
+
+    class DynamicShowAdapter(BookingDataAdapter):
+        def __init__(self):
+            self.extra_shows = False
+
+        def fetch(self, url: str, timeout: int = 15) -> AdapterResponse:
+            extra_block = (
+                """
+                <div><span>Avengers: Doomsday (UA16+)</span><span>English</span><span>, 3D</span></div>
+                <div><span>12:01 AM</span><span>09:30 AM</span></div>
+                <div><span>Ramayana (U)</span><span>Tamil</span><span>, 3D</span></div>
+                <div><span>06:15 PM</span></div>
+                """
+                if self.extra_shows
+                else """
+                <div><span>Avengers: Doomsday (UA16+)</span><span>English</span><span>, 3D</span></div>
+                <div><span>12:01 AM</span></div>
+                """
+            )
+            html = f"""
+            <html><body>
+              <div role="button" tabindex="0" aria-pressed="true">Thu 17 Dec</div>
+              <div>SUBTITLES LANGUAGE</div>
+              {extra_block}
+              <div><span>Home</span><span>Cinemas in Chennai</span></div>
+            </body></html>
+            """
+            return AdapterResponse(ok=True, status_code=200, html=html, source="test")
+
+    settings = Settings.get_or_create()
+    settings.email_enabled = True
+    settings.telegram_enabled = False
+    movie = Movie(
+        movie_name="Rakki Cinemas: OMR, Kelambakkam (17 Dec)",
+        booking_url="https://in.bookmyshow.com/cinemas/CHEN/rakki-cinemas-omr-kelambakkam/buytickets/RAKK/20261217",
+        city="Chennai",
+        theatre="Rakki Cinemas: OMR, Kelambakkam",
+        notification_preference="email",
+        notify_new_shows=True,
+        current_status=STATUS_OPEN,
+        last_notified_status=STATUS_OPEN,
+        last_notified_signature=build_availability_signature(
+            STATUS_OPEN,
+            ["2026-12-17"],
+            expand_show_slots(["Avengers: Doomsday (UA16+) (English, 3D): 12:01 AM"]),
+        ),
+    )
+    db.session.add(movie)
+    db.session.commit()
+
+    adapter = DynamicShowAdapter()
+    with patch("notifications.dispatcher.send_email_notification") as mock_email:
+        mock_email.return_value = (True, "Sent")
+
+        # 1. Baseline 12:01 AM only -> no duplicate mail
+        check_booking_availability(movie, adapter=adapter)
+        assert mock_email.call_count == 0
+
+        # 2. New showtimes 09:30 AM + Ramayana 06:15 PM open -> sends 1 email with ONLY the newly opened slots
+        adapter.extra_shows = True
+        check_booking_availability(movie, adapter=adapter)
+        assert mock_email.call_count == 1
+        body = mock_email.call_args[0][1]
+        assert "17 Dec" in body
+        assert "09:30 AM" in body
+        assert "Ramayana" in body
+        assert "12:01 AM" not in body
+
+        # 3. Subsequent check -> no duplicate mail
+        check_booking_availability(movie, adapter=adapter)
+        assert mock_email.call_count == 1
